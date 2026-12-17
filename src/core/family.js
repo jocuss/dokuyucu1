@@ -66,7 +66,7 @@ export async function createProfile({ name, role = 'Aile Ferdi', avatar = '🧑'
   const profile = {
     id,
     name: name.trim(),
-    email: String(email || '').trim().toLower(),
+    email: String(email || '').trim().toLowerCase(),
     role,
     avatar,
     salt,
