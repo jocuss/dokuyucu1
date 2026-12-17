@@ -9,6 +9,10 @@ import { eventBus } from './eventBus.js';
 import { nowIso } from './utils.js';
 
 const CFG_KEY = 'dokuyucu_supa_cfg';
+const DEFAULT_SUPABASE_CONFIG = {
+  url: 'https://upjedyugshvvkaghwuey.supabase.co',
+  anonKey: 'sb_publishable_APwi_I0I_PZiNrPiV7jfuA_HxdCPVuF'
+};
 const SYNC_STORES = STORE_NAMES.filter((s) => s !== 'auto_backups');
 
 let initialized = false;
@@ -21,9 +25,11 @@ function sessionKey() {
 
 export function getSupabaseConfig() {
   try {
-    return JSON.parse(localStorage.getItem(CFG_KEY) || 'null') || { url: '', anonKey: '' };
+    const saved = JSON.parse(localStorage.getItem(CFG_KEY) || 'null');
+    if (saved?.url && saved?.anonKey) return saved;
+    return DEFAULT_SUPABASE_CONFIG;
   } catch {
-    return { url: '', anonKey: '' };
+    return DEFAULT_SUPABASE_CONFIG;
   }
 }
 
