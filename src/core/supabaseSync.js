@@ -19,8 +19,8 @@ let initialized = false;
 let isPulling = false;
 
 function sessionKey() {
-  const prof = getActiveProfile();
-  return `dokuyucu_supa_session_${prof?.id || 'default'}`;
+  const profile = getActiveProfile();
+  return `dokuyucu_supa_session_${profile?.id || 'default'}`;
 }
 
 export function getSupabaseConfig() {
@@ -110,7 +110,7 @@ export async function signUpSupabase(email, password) {
   const data = await authFetch('/signup', { email, password });
   if (data.access_token) {
     const session = saveSession(data);
-    await syncNow();
+    if (getActiveProfile()) await syncNow();
     return { session, needsEmailConfirm: false };
   }
   return { session: null, needsEmailConfirm: true };
@@ -243,7 +243,7 @@ export function initSupabaseSync() {
   initialized = true;
 
   eventBus.on('db:changed', async ({ store, action, record, id }) => {
-    if (isPulling || !SYNC_STORES.includes(store) || !navigator.onLine) return;
+    if (isPulling || !getActiveProfile() || !SYNC_STORES.includes(store) || !navigator.onLine) return;
     const auth = await getValidToken();
     if (!auth) return;
 

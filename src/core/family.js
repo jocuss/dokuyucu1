@@ -57,20 +57,33 @@ export async function getProfile(id) {
   });
 }
 
-export async function createProfile({ name, role = 'Aile Ferdi', avatar = '🧑', email = '', password, useDefaultDb = false }) {
+export async function createProfile({
+  name,
+  role = 'Aile Ferdi',
+  avatar = '🧑',
+  email = '',
+  password,
+  useDefaultDb = false
+}) {
   if (!name || !name.trim()) throw new Error('Ad Soyad boş olamaz.');
-  if (!password || password.length < 4) throw new Error('Giriş şifresi en az 4 karakter olmalıdır.');
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (!normalizedEmail) throw new Error('E-posta adresi boş olamaz.');
+  if (password && password.length < 4) throw new Error('Giriş şifresi en az 4 karakter olmalıdır.');
+
+  const existing = (await listProfiles()).find(
+    (profile) => String(profile.email || '').trim().toLowerCase() === normalizedEmail
+  );
+  if (existing) throw new Error('Bu e-posta adresiyle aile ferdi zaten eklenmiş.');
 
   const id = uuid();
-  const { salt, verifier } = await createVaultVerifier(password);
+  const credentials = password ? await createVaultVerifier(password) : null;
   const profile = {
     id,
     name: name.trim(),
-    email: String(email || '').trim().toLowerCase(),
+    email: normalizedEmail,
     role,
     avatar,
-    salt,
-    verifier,
+    ...(credentials ? { salt: credentials.salt, verifier: credentials.verifier } : {}),
     dbName: useDefaultDb ? 'dokuyucu_db' : `dokuyucu_db_${id}`,
     createdAt: nowIso(),
     updatedAt: nowIso()
@@ -100,12 +113,22 @@ export async function authenticateProfile(profileId, password) {
   return profile;
 }
 
-export async function activateSupabaseProfile({ email, name, password }) {
+export async function activateSupabaseProfile({ email, name, profileId = '' }) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
   if (!normalizedEmail) throw new Error('E-posta adresi bulunamadı.');
 
   const profiles = await listProfiles();
-  let profile = profiles.find((item) => String(item.email || '').toLowerCase() === normalizedEmail);
+  const selectedProfile = profiles.find((item) => item.id === profileId) || null;
+  const matchingProfile = profiles.find(
+    (item) => String(item.email || '').trim().toLowerCase() === normalizedEmail
+  );
+  if (selectedProfile?.email && String(selectedProfile.email).trim().toLowerCase() !== normalizedEmail) {
+    throw new Error('Seçili aile ferdinin e-posta adresiyle giriş yapın.');
+  }
+  if (selectedProfile && matchingProfile && matchingProfile.id !== selectedProfile.id) {
+    throw new Error('Bu e-posta adresi başka bir aile ferdine eklenmiş.');
+  }
+  let profile = selectedProfile || matchingProfile;
 
   if (!profile && profiles.length === 1 && !profiles[0].email) {
     profile = profiles[0];
@@ -117,7 +140,6 @@ export async function activateSupabaseProfile({ email, name, password }) {
       role: 'Kullanıcı',
       avatar: '🧑',
       email: normalizedEmail,
-      password: password || 'supabase-account',
       useDefaultDb: false
     });
   } else {

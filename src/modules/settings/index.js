@@ -25,8 +25,6 @@ import {
   getSupabaseConfig,
   saveSupabaseConfig,
   getSupabaseSession,
-  signInSupabase,
-  signUpSupabase,
   signOutSupabase,
   syncNow as syncSupabaseNow
 } from '../../core/supabaseSync.js';
@@ -38,7 +36,6 @@ import {
 import {
   listProfiles,
   createProfile,
-  changeProfilePassword,
   deleteProfile,
   getActiveProfile,
   AVATAR_OPTIONS
@@ -196,22 +193,10 @@ export const settingsModule = {
                   <button type="button" id="supa-logout-btn" class="btn btn-secondary btn-sm">Çıkış Yap</button>
                 </div>
               </div>`
-            : `<form id="supa-auth-form">
-                <div class="grid grid-2">
-                  <div class="form-group">
-                    <label class="form-label">E-Posta</label>
-                    <input class="input" type="email" name="email" required placeholder="burak@dokuyucu.com" />
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">Şifre (min 6 karakter)</label>
-                    <input class="input" type="password" name="password" minlength="6" required />
-                  </div>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <button type="submit" class="btn btn-primary btn-sm" data-supa-mode="login">🔑 Giriş Yap ve Eşitle</button>
-                  <button type="button" id="supa-signup-btn" class="btn btn-secondary btn-sm">✨ Yeni Hesap Oluştur</button>
-                </div>
-              </form>`
+            : `<div id="supa-login-prompt">
+                <p class="text-sm text-muted mb-3">Supabase hesabıyla bağlanmak için aile ferdi giriş ekranını kullanın. Hesap ve yerel profil eşleşmesi bu ekrandan yapılır.</p>
+                <button type="button" id="supa-login-btn" class="btn btn-primary btn-sm">Giriş Ekranına Dön</button>
+              </div>`
         }
       </div>
 
@@ -267,7 +252,7 @@ export const settingsModule = {
           <button id="add-family-btn" class="btn btn-primary btn-sm">+ Yeni Aile Ferdi Ekle</button>
         </div>
         <p class="text-sm text-muted mb-3">
-          Her aile ferdi girişte kendi şifresiyle oturum açar ve tamamen izole kendi veritabanında çalışır.
+          Her aile ferdi kendi Supabase e-posta/şifresiyle giriş yapar. Bu cihazdaki isim listesi yereldir; yeni cihazda tekrar ekleyin.
         </p>
         <div class="list">
           ${familyProfiles
@@ -279,11 +264,10 @@ export const settingsModule = {
                 <div>
                   <strong>${escapeHtml(p.name)}</strong>
                   ${activeProf?.id === p.id ? '<span class="badge badge-success">Aktif Oturum</span>' : ''}
-                  <div class="text-xs text-muted">${escapeHtml(p.role || 'Aile Ferdi')}</div>
+                  <div class="text-xs text-muted">${escapeHtml(p.email || p.role || 'Aile Ferdi')}</div>
                 </div>
               </div>
               <div class="flex gap-2">
-                <button class="btn btn-secondary btn-sm" data-chpw-prof="${p.id}">🔑 Şifre Değiştir</button>
                 ${
                   activeProf?.id !== p.id
                     ? `<button class="btn btn-ghost btn-sm" data-del-prof="${p.id}" title="Profili Sil">🗑️</button>`
@@ -404,40 +388,9 @@ export const settingsModule = {
       this.render();
     });
 
-    const supaAuthForm = this.container.querySelector('#supa-auth-form');
-    if (supaAuthForm) {
-      supaAuthForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const fd = new FormData(e.target);
-        try {
-          await signInSupabase(String(fd.get('email')).trim(), String(fd.get('password')));
-          showToast('Supabase SQL bağlantısı kuruldu ve veriler eşitlendi!', 'success');
-          this.render();
-        } catch (err) {
-          showToast(err.message, 'error', 5000);
-        }
-      });
-
-      this.container.querySelector('#supa-signup-btn').addEventListener('click', async () => {
-        const fd = new FormData(supaAuthForm);
-        const email = String(fd.get('email') || '').trim();
-        const pw = String(fd.get('password') || '');
-        if (!email || pw.length < 6) {
-          showToast('Geçerli bir e-posta ve en az 6 karakter şifre girin.', 'warning');
-          return;
-        }
-        try {
-          const res = await signUpSupabase(email, pw);
-          if (res.needsEmailConfirm) {
-            showToast('Kayıt oluşturuldu! E-postanızı doğrulayıp giriş yapın.', 'info', 6000);
-          } else {
-            showToast('Supabase hesabı oluşturuldu ve eşitlendi!', 'success');
-            this.render();
-          }
-        } catch (err) {
-          showToast(err.message, 'error', 5000);
-        }
-      });
+    const supaLoginPrompt = this.container.querySelector('#supa-login-prompt');
+    if (supaLoginPrompt) {
+      supaLoginPrompt.querySelector('#supa-login-btn').addEventListener('click', () => window.location.reload());
     }
 
     const supaSyncBtn = this.container.querySelector('#supa-sync-btn');
@@ -457,8 +410,7 @@ export const settingsModule = {
     if (supaLogoutBtn) {
       supaLogoutBtn.addEventListener('click', async () => {
         await signOutSupabase();
-        showToast('Supabase oturumu kapatıldı.', 'info');
-        this.render();
+        window.location.reload();
       });
     }
 
@@ -565,15 +517,15 @@ export const settingsModule = {
               <input class="input" name="name" required placeholder="Örn: Burak DOKUYUCU" />
             </div>
             <div class="form-group">
+              <label class="form-label">Supabase e-posta adresi *</label>
+              <input class="input" type="email" name="email" required autocomplete="username" />
+            </div>
+            <div class="form-group">
               <label class="form-label">Rol</label>
               <select class="select" name="role">
                 <option value="Aile Ferdi">Aile Ferdi</option>
                 <option value="Yönetici">Yönetici</option>
               </select>
-            </div>
-            <div class="form-group">
-              <label class="form-label">Giriş Şifresi (min 4 karakter) *</label>
-              <input class="input" type="password" name="pw" minlength="4" required autocomplete="new-password" />
             </div>
             <div class="flex justify-end gap-2">
               <button type="button" class="btn btn-secondary" data-close>İptal</button>
@@ -600,9 +552,9 @@ export const settingsModule = {
                 name: String(fd.get('name')),
                 role: String(fd.get('role')),
                 avatar: String(fd.get('avatar')),
-                password: String(fd.get('pw'))
+                email: String(fd.get('email'))
               });
-              showToast('Aile ferdi eklendi!', 'success');
+              showToast('Aile ferdi eklendi. İlk girişte Supabase hesabı oluşturabilirsiniz.', 'success');
               close();
               this.render();
             } catch (err) {
@@ -613,46 +565,11 @@ export const settingsModule = {
       });
     });
 
-    this.container.querySelectorAll('[data-chpw-prof]').forEach((b) => {
-      b.addEventListener('click', () => {
-        const profId = b.dataset.chpwProf;
-        openModal({
-          title: 'Giriş Şifresini Değiştir',
-          size: 'sm',
-          contentHtml: `
-            <form id="chpw-form">
-              <div class="form-group">
-                <label class="form-label">Yeni Şifre (min 4 karakter) *</label>
-                <input class="input" type="password" name="pw" minlength="4" required />
-              </div>
-              <div class="flex justify-end gap-2">
-                <button type="button" class="btn btn-secondary" data-close>İptal</button>
-                <button type="submit" class="btn btn-primary">Güncelle</button>
-              </div>
-            </form>
-          `,
-          onMount: (body, close) => {
-            body.querySelector('[data-close]').addEventListener('click', close);
-            body.querySelector('#chpw-form').addEventListener('submit', async (e) => {
-              e.preventDefault();
-              try {
-                await changeProfilePassword(profId, String(new FormData(e.target).get('pw')));
-                showToast('Giriş şifresi güncellendi.', 'success');
-                close();
-              } catch (err) {
-                showToast(err.message, 'error');
-              }
-            });
-          }
-        });
-      });
-    });
-
     this.container.querySelectorAll('[data-del-prof]').forEach((b) => {
       b.addEventListener('click', async () => {
         const ok = await confirmDialog({
           title: 'Aile Ferdini Sil',
-          message: 'Bu profil ve bu profile ait tüm yerel veriler silinecek. Emin misiniz?',
+          message: 'Bu cihazdaki aile profil kaydı ve yerel verileri silinecek. Supabase hesabı ve bulut verileri silinmez. Emin misiniz?',
           confirmText: 'Sil',
           danger: true
         });
