@@ -1,12 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#4F46E5"/>
-      <stop offset="100%" stop-color="#0EA5E9"/>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#312E81"/>
+      <stop offset="50%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="160" y1="120" x2="380" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#E0F2FE"/>
     </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <path d="M152 136h108c72 0 120 48 120 120s-48 120-120 120H152V136z" stroke="#FFFFFF" stroke-width="36" stroke-linejoin="round"/>
-  <circle cx="252" cy="256" r="36" fill="#FFFFFF"/>
-  <path d="M252 184v32M252 296v32M180 256h32M292 256h32" stroke="#FFFFFF" stroke-width="20" stroke-linecap="round"/>
+
+  <!-- Arka plan -->
+  <rect width="512" height="512" rx="120" fill="url(#bgGrad)"/>
+
+  <!-- Ic cerceve / kalkan derinligi -->
+  <rect x="36" y="36" width="440" height="440" rx="96" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="6"/>
+
+  <!-- Modern 'D' monogram + dokuma/baglanti cizgileri -->
+  <path d="M156 128h104c84 0 136 52 136 128s-52 128-136 128H156a20 20 0 0 1-20-20V148a20 20 0 0 1 20-20z"
+        stroke="url(#accentGrad)" stroke-width="34" stroke-linejoin="round"/>
+
+  <!-- Merkez cekirdek ve 4 yonlu dokuma dugumu -->
+  <circle cx="256" cy="256" r="30" fill="#FFFFFF"/>
+  <circle cx="256" cy="256" r="14" fill="#4F46E5"/>
+  <path d="M256 178v36M256 298v36M196 256h20M296 256h36"
+        stroke="#A5F3FC" stroke-width="18" stroke-linecap="round"/>
 </svg>

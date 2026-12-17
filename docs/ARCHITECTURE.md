@@ -42,7 +42,7 @@ Her modül `src/modules/<modul_adi>/index.js` içinde standart bir arayüz dış
 
 ---
 
-## 3. Veritabanı Yapısı (IndexedDB — `dokuyucu_db`, v1)
+## 3. Veritabanı Yapısı (IndexedDB — `dokuyucu_db`, v2)
 
 Tüm nesne depoları (Object Stores) senkronizasyona hazır standart meta alanları içerir:
 `id` (UUID), `createdAt` (ISO-8601), `updatedAt` (ISO-8601), `version` (sayı).
@@ -51,7 +51,8 @@ Tüm nesne depoları (Object Stores) senkronizasyona hazır standart meta alanla
 |---|---|---|---|
 | `tasks` | Yapılacaklar ve hatırlatıcılar | `dueDate`, `status`, `projectId` | `projectId -> projects.id` (opsiyonel) |
 | `habits` | Günlük rutinler ve alışkanlıklar | `frequency` | `completions` (tarih dizisi `YYYY-MM-DD`) |
-| `notes` | Kişisel ve proje notları | `category`, `projectId`, `pinned` | `projectId -> projects.id` (opsiyonel) |
+| `notes` | Kişisel ve proje notları (Markdown, kontrol listesi) | `category`, `projectId`, `pinned` | `projectId -> projects.id` (opsiyonel) |
+| `note_attachments` | Notlara eklenen yerel görsel ve dosyalar | `noteId` | `noteId -> notes.id` (1-N) |
 | `vault_meta` | Kasa tuz (salt), PBKDF2 doğrulama belirteci, kilit ayarları | — | Tek kayıt (`id: 'master'`) |
 | `vault_items` | AES-GCM-256 ile şifrelenmiş parola kayıtları (`iv`, `ciphertext`) | `category` | Yalnızca kasa açıkken bellekte çözülür |
 | `transactions` | Gelir ve gider kayıtları | `date`, `type`, `category` | Bütçe hedefleri ve raporlarla bağlantılı |

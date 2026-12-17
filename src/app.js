@@ -8,6 +8,11 @@ import { ensurePeriodicAutoBackup } from './core/backup.js';
 import { syncEngine } from './core/syncEngine.js';
 import { eventBus } from './core/eventBus.js';
 import { todayStr } from './core/utils.js';
+import { isNotificationsEnabled, sendBrowserNotification } from './core/notifications.js';
+import { getActiveProfile, logoutProfile } from './core/family.js';
+import { initAutoCloudSync, setSessionCloudPassword } from './core/cloudSync.js';
+import { initSupabaseSync, syncNow as syncSupabaseNow } from './core/supabaseSync.js';
+import { showFamilyGate } from './ui/familyGate.js';
 import { showToast } from './ui/toast.js';
 
 import { dashboardModule } from './modules/dashboard/index.js';
@@ -33,7 +38,21 @@ import { settingsModule } from './modules/settings/index.js';
 
 let currentModule = null;
 let deferredInstallPrompt = null;
+let uiInitialized = false;
 const notifiedReminders = new Set();
+
+function updateActiveProfileUI() {
+  const prof = getActiveProfile();
+  const box = document.getElementById('active-profile-box');
+  const nameEl = document.getElementById('active-profile-name');
+  if (!box || !nameEl) return;
+  if (prof) {
+    box.style.display = 'flex';
+    nameEl.textContent = `${prof.avatar || '🧑'} ${prof.name}`;
+  } else {
+    box.style.display = 'none';
+  }
+}
 
 function applyTheme(theme) {
   document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
@@ -115,6 +134,7 @@ async function checkReminders() {
   const today = todayStr();
   const now = new Date();
   const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const notifyBrowser = await isNotificationsEnabled();
 
   for (const t of tasks) {
     if (t.status === 'done' || !t.reminderTime) continue;
@@ -122,70 +142,116 @@ async function checkReminders() {
     if (due === today && t.reminderTime <= hhmm && !notifiedReminders.has(t.id)) {
       notifiedReminders.add(t.id);
       showToast(`⏰ Hatırlatıcı: ${t.title} (${t.reminderTime})`, 'warning', 6000);
+      if (notifyBrowser) {
+        sendBrowserNotification({
+          title: 'DOKUYUCU — Görev Hatırlatıcısı',
+          body: `${t.title} (${t.reminderTime})`,
+          tag: `dokuyucu-task-${t.id}`,
+          hash: '#daily'
+        });
+      }
     }
   }
 }
 
-async function bootstrap() {
+async function startProfileSession() {
   await db.open();
   const theme = await db.getSetting('theme', 'light');
   applyTheme(theme);
+  updateActiveProfileUI();
 
   // Periyodik otomatik yerel anlik goruntu
   await ensurePeriodicAutoBackup(12);
 
-  // Mobil menu
-  document.getElementById('mobile-menu-btn').addEventListener('click', () => {
-    document.getElementById('sidebar').classList.add('open');
-    document.getElementById('sidebar-backdrop').classList.add('open');
-  });
-  document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+  // Supabase oturumu varsa arka planda SQL ile esitle
+  syncSupabaseNow().catch((err) => console.warn('[SupabaseSync] Başlangıç eşitleme hatası:', err.message));
 
-  // Tema degistirici
-  document.getElementById('theme-toggle-btn').addEventListener('click', async () => {
-    const cur = document.documentElement.getAttribute('data-theme');
-    const next = cur === 'dark' ? 'light' : 'dark';
-    applyTheme(next);
-    await db.setSetting('theme', next);
-  });
-
-  // Ag durumu
-  updateSyncBadge();
-  eventBus.on('network:changed', updateSyncBadge);
-
-  // PWA Yukleme butonu
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    const btn = document.getElementById('install-pwa-btn');
-    btn.style.display = 'inline-flex';
-    btn.onclick = async () => {
-      if (!deferredInstallPrompt) return;
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      btn.style.display = 'none';
-    };
-  });
-
-  // Service Worker
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js').catch((err) => {
-      console.warn('Service Worker kaydı yapılamadı:', err);
-    });
-  }
-
-  // Hash yonlendirme
   const initialRoute = (window.location.hash || '#dashboard').replace('#', '');
   await navigate(initialRoute);
-  window.addEventListener('hashchange', () => {
-    const id = (window.location.hash || '#dashboard').replace('#', '');
-    if (currentModule?.id !== id) navigate(id);
-  });
-
-  // Hatirlatici kontrolu (her 30 sn)
   checkReminders();
-  setInterval(checkReminders, 30000);
+}
+
+async function handleSwitchProfile() {
+  // Guvenlik: Parola kasasi ve bulut sifreleme anahtarini bellekten temizle
+  clearTimeout(vaultModule.state.lockTimer);
+  vaultModule.state.key = null;
+  vaultModule.state.items = [];
+  setSessionCloudPassword(null);
+  notifiedReminders.clear();
+  logoutProfile();
+  updateActiveProfileUI();
+  closeMobileSidebar();
+  await showFamilyGate();
+  await startProfileSession();
+}
+
+async function bootstrap() {
+  // Standard giriş: uygulama her açılışta e-posta ve şifre ister.
+  await showFamilyGate();
+
+  if (!uiInitialized) {
+    uiInitialized = true;
+
+    // Profil degistir / Cikis
+    document.getElementById('switch-profile-btn').addEventListener('click', handleSwitchProfile);
+
+    // Mobil menu
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('sidebar').classList.add('open');
+      document.getElementById('sidebar-backdrop').classList.add('open');
+    });
+    document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
+
+    // Tema degistirici
+    document.getElementById('theme-toggle-btn').addEventListener('click', async () => {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'light' : 'dark';
+      applyTheme(next);
+      await db.setSetting('theme', next);
+    });
+
+    // Ag durumu
+    updateSyncBadge();
+    eventBus.on('network:changed', updateSyncBadge);
+    initAutoCloudSync();
+    initSupabaseSync();
+
+    // PWA Yukleme butonu
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('install-pwa-btn');
+      btn.style.display = 'inline-flex';
+      btn.onclick = async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        btn.style.display = 'none';
+      };
+    });
+
+    // Service Worker
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch((err) => {
+        console.warn('Service Worker kaydı yapılamadı:', err);
+      });
+    }
+
+    // Hash yonlendirme
+    window.addEventListener('hashchange', () => {
+      if (!getActiveProfile()) return;
+      const id = (window.location.hash || '#dashboard').replace('#', '');
+      if (currentModule?.id !== id) navigate(id);
+    });
+
+    // Hatirlatici kontrolu (her 30 sn)
+    setInterval(() => {
+      if (getActiveProfile()) checkReminders();
+    }, 30000);
+  }
+
+  await startProfileSession();
 }
 
 bootstrap().catch((err) => {

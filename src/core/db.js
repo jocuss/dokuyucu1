@@ -6,13 +6,14 @@
 import { uuid, nowIso } from './utils.js';
 import { eventBus } from './eventBus.js';
 
-const DB_NAME = 'dokuyucu_db';
-const DB_VERSION = 1;
+const DEFAULT_DB_NAME = 'dokuyucu_db';
+const DB_VERSION = 2;
 
 export const STORE_NAMES = [
   'tasks',
   'habits',
   'notes',
+  'note_attachments',
   'vault_meta',
   'vault_items',
   'transactions',
@@ -25,12 +26,28 @@ export const STORE_NAMES = [
 class Database {
   constructor() {
     this.db = null;
+    this.dbName = DEFAULT_DB_NAME;
+  }
+
+  setDatabaseName(name) {
+    const next = name || DEFAULT_DB_NAME;
+    if (this.dbName !== next) {
+      this.close();
+      this.dbName = next;
+    }
+  }
+
+  close() {
+    if (this.db) {
+      this.db.close();
+      this.db = null;
+    }
   }
 
   async open() {
     if (this.db) return this.db;
     return new Promise((resolve, reject) => {
-      const req = indexedDB.open(DB_NAME, DB_VERSION);
+      const req = indexedDB.open(this.dbName, DB_VERSION);
 
       req.onupgradeneeded = (event) => {
         const db = event.target.result;
@@ -59,6 +76,9 @@ class Database {
           { name: 'category', keyPath: 'category' },
           { name: 'projectId', keyPath: 'projectId' },
           { name: 'pinned', keyPath: 'pinned' }
+        ]);
+        ensureStore('note_attachments', 'id', [
+          { name: 'noteId', keyPath: 'noteId' }
         ]);
         ensureStore('vault_meta', 'id');
         ensureStore('vault_items', 'id', [{ name: 'category', keyPath: 'category' }]);
@@ -101,6 +121,16 @@ class Database {
     });
   }
 
+  async getByIndex(storeName, indexName, value) {
+    const store = await this._tx(storeName, 'readonly');
+    const idx = store.index(indexName);
+    return new Promise((resolve, reject) => {
+      const req = idx.getAll(value);
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
   async get(storeName, id) {
     const store = await this._tx(storeName, 'readonly');
     return new Promise((resolve, reject) => {
@@ -134,6 +164,16 @@ class Database {
     return record;
   }
 
+  async putRaw(storeName, record) {
+    const store = await this._tx(storeName, 'readwrite');
+    await new Promise((resolve, reject) => {
+      const req = store.put(record);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+    return record;
+  }
+
   async delete(storeName, id, { silent = false } = {}) {
     const store = await this._tx(storeName, 'readwrite');
     await new Promise((resolve, reject) => {
@@ -164,8 +204,8 @@ class Database {
     return rec ? rec.value : defaultValue;
   }
 
-  async setSetting(key, value) {
-    return this.put('settings', { id: key, value });
+  async setSetting(key, value, opts = {}) {
+    return this.put('settings', { id: key, value }, opts);
   }
 
   async exportAllStores({ excludeAutoBackups = true } = {}) {

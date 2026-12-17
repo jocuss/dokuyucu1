@@ -43,7 +43,9 @@ try {
             $Context.Response.ContentType = $ContentType
             $Context.Response.ContentLength64 = $Bytes.Length
             $Context.Response.Headers.Add("Cache-Control", "no-cache")
-            $Context.Response.OutputStream.Write($Bytes, 0, $Bytes.Length)
+            if ($Context.Request.HttpMethod -ne "HEAD") {
+                $Context.Response.OutputStream.Write($Bytes, 0, $Bytes.Length)
+            }
         } else {
             $Context.Response.StatusCode = 404
             $NotFound = [System.Text.Encoding]::UTF8.GetBytes("404 - Bulunamadi")

@@ -10,9 +10,13 @@ body {
   padding: 0;
   height: 100%;
   font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.6;
+  letter-spacing: -0.01em;
   background: var(--bg);
   color: var(--text);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .app-shell {
@@ -138,8 +142,9 @@ body {
 
 .topbar-title {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
 }
 
 .topbar-actions {
@@ -149,8 +154,8 @@ body {
 }
 
 .content {
-  padding: 24px;
-  max-width: 1280px;
+  padding: 28px 26px;
+  max-width: 1260px;
   width: 100%;
   margin: 0 auto;
   flex: 1;

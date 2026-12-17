@@ -1,10 +1,10 @@
 /**
- * DOKUYUCU - Cevrimdisi ve Senkronizasyon Durum Katmani
- * Tum veriler yerel IndexedDB'de saklanir. Bu katman cevrimdisi durumu izler
- * ve gelecekte E2EE (uctan uca sifreli) uzak senkronizasyon icin temel saglar.
+ * DOKUYUCU - Cevrimdisi ve Bulut Senkronizasyon Durum Katmani
  */
 
 import { eventBus } from './eventBus.js';
+import { getWebDavConfig } from './cloudSync.js';
+import { getSupabaseConfig, getSupabaseSession } from './supabaseSync.js';
 
 class SyncEngine {
   constructor() {
@@ -26,10 +26,35 @@ class SyncEngine {
     return {
       online: this.online,
       mode: this.mode,
-      label: this.online ? 'Yerel Depolama (Çevrimiçi)' : 'Çevrimdışı Mod (Tam Erişim)',
-      syncSupported: false,
-      note: 'Verileriniz yalnızca bu cihazdaki IndexedDB veritabanında saklanır. Bulut senkronizasyonu henüz etkin değildir; cihazlar arası taşıma için Şifreli Yedekleme kullanabilirsiniz.'
+      label: this.online ? 'Yerel Depo + WebDAV E2EE Hazır' : 'Çevrimdışı Mod (Tam Erişim)',
+      syncSupported: true,
+      note: 'Verileriniz birincil olarak cihazınızdaki IndexedDB veritabanında saklanır. Ayarlar bölümünden kendi WebDAV / Nextcloud sunucunuzu bağlayarak AES-GCM-256 şifreli bulut yedekleme ve cihazlar arası aktarım yapabilirsiniz.'
     };
+  }
+
+  async getDetailedStatus() {
+    const supaCfg = getSupabaseConfig();
+    const supaSession = getSupabaseSession();
+    if (supaCfg.url && supaSession?.user) {
+      return {
+        ...this.getStatus(),
+        mode: 'supabase-sql',
+        label: this.online ? 'Supabase SQL (Otomatik Aktif)' : 'Çevrimdışı (Bağlantıda SQL Eşitlenir)'
+      };
+    }
+
+    const cfg = await getWebDavConfig();
+    const base = this.getStatus();
+    if (cfg.enabled && cfg.url) {
+      return {
+        ...base,
+        mode: 'webdav-e2ee',
+        label: this.online ? 'WebDAV Bulut (E2EE) Bağlı' : 'Çevrimdışı (Bağlantıda Eşitlenir)',
+        lastSyncAt: cfg.lastSyncAt,
+        lastSyncStatus: cfg.lastSyncStatus
+      };
+    }
+    return base;
   }
 }
 

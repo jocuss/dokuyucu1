@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dokuyucu-v1.0.0';
+const CACHE_NAME = 'dokuyucu-v1.5.7';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,11 @@ const CORE_ASSETS = [
   './styles/components.css',
   './src/app.js',
   './src/core/utils.js',
+  './src/core/markdown.js',
+  './src/core/notifications.js',
+  './src/core/family.js',
+  './src/core/cloudSync.js',
+  './src/core/supabaseSync.js',
   './src/core/eventBus.js',
   './src/core/db.js',
   './src/core/crypto.js',
@@ -18,6 +23,7 @@ const CORE_ASSETS = [
   './src/ui/toast.js',
   './src/ui/modal.js',
   './src/ui/charts.js',
+  './src/ui/familyGate.js',
   './src/modules/dashboard/index.js',
   './src/modules/daily/index.js',
   './src/modules/notes/index.js',
@@ -58,6 +64,25 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       }).catch(() => caches.match('./index.html'));
+    })
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const targetHash = event.notification.data?.hash || '#daily';
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
+      for (const client of clients) {
+        if ('focus' in client) {
+          client.focus();
+          client.navigate(`./index.html${targetHash}`).catch(() => {});
+          return;
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(`./index.html${targetHash}`);
+      }
     })
   );
 });
