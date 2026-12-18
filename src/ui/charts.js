@@ -6,7 +6,7 @@
 import { escapeHtml } from '../core/utils.js';
 
 const PALETTE = [
-  '#4f46e5',
+  '#a78bfa',
   '#0ea5e9',
   '#10b981',
   '#f59e0b',
@@ -163,7 +163,7 @@ export function renderDonutChart({
 export function renderLineChart({
   labels = [],
   data = [],
-  color = '#4f46e5',
+  color = '#a78bfa',
   height = 190,
   emptyText = 'Veri bulunmuyor'
 }) {

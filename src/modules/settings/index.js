@@ -62,7 +62,7 @@ export const settingsModule = {
   async render() {
     const [theme, currency, autoLock, lastManual, snapshots, notifEnabled, familyProfiles, webdavCfg, syncInfo, lastSupaSync] =
       await Promise.all([
-        db.getSetting('theme', 'light'),
+        db.getSetting('theme', 'dark'),
         db.getSetting('currency', 'TRY'),
         db.getSetting('vaultAutoLockMinutes', 5),
         db.getSetting('lastManualBackupAt', null),

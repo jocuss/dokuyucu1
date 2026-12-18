@@ -161,7 +161,7 @@ export const reportsModule = {
         ${renderLineChart({
           labels: habitLabels,
           data: habitCounts,
-          color: '#4f46e5',
+          color: '#a78bfa',
           emptyText: 'Alışkanlık verisi bulunmuyor.'
         })}
       </div>

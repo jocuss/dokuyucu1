@@ -55,7 +55,12 @@ function updateActiveProfileUI() {
 }
 
 function applyTheme(theme) {
-  document.documentElement.setAttribute('data-theme', theme === 'dark' ? 'dark' : 'light');
+  const isDark = theme === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  document.querySelector('meta[name="theme-color"]')?.setAttribute(
+    'content',
+    isDark ? '#080c14' : '#f5f6f8'
+  );
 }
 
 function renderNav(activeId) {
@@ -156,7 +161,7 @@ async function checkReminders() {
 
 async function startProfileSession() {
   await db.open();
-  const theme = await db.getSetting('theme', 'light');
+  const theme = await db.getSetting('theme', 'dark');
   applyTheme(theme);
   updateActiveProfileUI();
 
