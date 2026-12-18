@@ -9,7 +9,7 @@ import { syncEngine } from './core/syncEngine.js';
 import { eventBus } from './core/eventBus.js';
 import { todayStr } from './core/utils.js';
 import { isNotificationsEnabled, sendBrowserNotification } from './core/notifications.js';
-import { getActiveProfile, logoutProfile } from './core/family.js';
+import { getActiveProfile, logoutProfile, restoreSessionIfAny } from './core/family.js';
 import { initAutoCloudSync, setSessionCloudPassword } from './core/cloudSync.js';
 import { initSupabaseSync, syncNow as syncSupabaseNow } from './core/supabaseSync.js';
 import { showFamilyGate } from './ui/familyGate.js';
@@ -191,8 +191,9 @@ async function handleSwitchProfile() {
 }
 
 async function bootstrap() {
-  // Standard giriş: uygulama her açılışta e-posta ve şifre ister.
-  await showFamilyGate();
+  // Keep the active profile on reload; request credentials only when no session exists.
+  const restoredProfile = await restoreSessionIfAny();
+  if (!restoredProfile) await showFamilyGate();
 
   if (!uiInitialized) {
     uiInitialized = true;
