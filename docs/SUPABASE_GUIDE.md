@@ -14,7 +14,7 @@ DOKUYUCU verilerinizi cihazdan bağımsız olarak otomatik biçimde **Supabase P
 ## 3. Yönetici Fonksiyonunu Güvenli Şekilde Kurun
 Hesap oluşturma için Supabase'in `service_role` anahtarını kullanan sunucu tarafı Edge Function gerekir. Bu anahtarı uygulamanın tarayıcı koduna veya GitHub Pages'a **asla** koymayın.
 
-1. Supabase Dashboard → **Authentication → Settings** bölümünde e-posta/şifre girişinin açık olduğunu doğrulayın ve **Allow new users to sign up / Enable sign ups** ayarını kapatın. Böylece kullanıcılar giriş ekranından kendi kendine hesap açamaz.
+1. Supabase Dashboard → **Authentication → Settings** bölümünde e-posta/şifre girişinin açık olduğunu doğrulayın.
 2. Bilgisayarda Supabase CLI kurulu değilse kurup terminalde `supabase login` komutuyla oturum açın.
 3. Proje kök dizininde aşağıdaki komutları çalıştırın. `ADMIN_EMAIL`, yönetici olarak kullanılacak mevcut Supabase hesabının e-posta adresi olmalıdır:
 
@@ -25,7 +25,8 @@ Hesap oluşturma için Supabase'in `service_role` anahtarını kullanan sunucu t
    ```
 
 4. Function, Supabase'in kendi `SUPABASE_URL`, `SUPABASE_ANON_KEY` ve `SUPABASE_SERVICE_ROLE_KEY` ortam değişkenlerini kullanır. Gateway JWT kontrolü CORS preflight için kapalıdır; function her işlemde oturumu kendisi doğrular ve yöneticiyi denetler. `service_role` anahtarını ayrıca istemciye eklemeyin veya paylaşmayın.
-5. Function'ın CORS izin listesinde GitHub Pages ve `http://localhost:8080` tanımlıdır. Uygulama farklı bir domainde yayımlanırsa `supabase/functions/admin-family-user/index.ts` içindeki izinli origin listesini güncelleyip function'ı yeniden deploy edin.
+5. Function deploy edildikten ve yönetici panelinin yetkisi doğrulandıktan sonra **Allow new users to sign up / Enable sign ups** ayarını kapatın. Böylece kullanıcılar kendi kendine hesap açamaz; hesapları yalnızca yönetici paneli oluşturur.
+6. Function'ın CORS izin listesinde GitHub Pages ve `http://localhost:8080` tanımlıdır. Uygulama farklı bir domainde yayımlanırsa `supabase/functions/admin-family-user/index.ts` içindeki izinli origin listesini güncelleyip function'ı yeniden deploy edin.
 
 ## 4. Yönetici Panelinden Aile Hesabı Oluşturun
 1. DOKUYUCU'ya `ADMIN_EMAIL` olarak tanımlanan mevcut hesapla giriş yapın.
