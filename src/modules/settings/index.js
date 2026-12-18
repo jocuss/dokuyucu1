@@ -106,6 +106,9 @@ export const settingsModule = {
               <option value="dark" ${theme === 'dark' ? 'selected' : ''}>Koyu Tema</option>
             </select>
           </div>
+          <div class="flex justify-end mb-3">
+            <button type="button" id="save-theme-btn" class="btn btn-primary btn-sm">💾 Temayı Kaydet</button>
+          </div>
           <div class="form-group">
             <label class="form-label">Para Birimi</label>
             <select id="set-currency" class="select">
@@ -351,10 +354,11 @@ export const settingsModule = {
       </div>
     `;
 
-    this.container.querySelector('#set-theme').addEventListener('change', async (e) => {
-      await db.setSetting('theme', e.target.value);
-      this.ctx.applyTheme(e.target.value);
-      showToast('Tema güncellendi.', 'success');
+    this.container.querySelector('#save-theme-btn').addEventListener('click', async () => {
+      const selectedTheme = this.container.querySelector('#set-theme').value;
+      await db.setSetting('theme', selectedTheme);
+      this.ctx.applyTheme(selectedTheme);
+      showToast('Tema tercihi kaydedildi.', 'success');
     });
 
     this.container.querySelector('#set-currency').addEventListener('change', async (e) => {
