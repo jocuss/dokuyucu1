@@ -26,6 +26,8 @@ import {
   saveSupabaseConfig,
   getSupabaseSession,
   signOutSupabase,
+  canManageFamilyAccounts,
+  createFamilySupabaseUser,
   syncNow as syncSupabaseNow
 } from '../../core/supabaseSync.js';
 import {
@@ -37,8 +39,7 @@ import {
   listProfiles,
   createProfile,
   deleteProfile,
-  getActiveProfile,
-  AVATAR_OPTIONS
+  getActiveProfile
 } from '../../core/family.js';
 import { escapeHtml, formatDateTimeTR } from '../../core/utils.js';
 import { openModal, confirmDialog } from '../../ui/modal.js';
@@ -75,6 +76,15 @@ export const settingsModule = {
     const activeProf = getActiveProfile();
     const supaCfg = getSupabaseConfig();
     const supaSession = getSupabaseSession();
+    let isFamilyAdmin = false;
+    let adminAccessError = '';
+    if (supaSession?.user) {
+      try {
+        isFamilyAdmin = await canManageFamilyAccounts();
+      } catch (err) {
+        adminAccessError = err.message || 'Yönetici yetkisi doğrulanamadı.';
+      }
+    }
     const notifPerm = getNotificationPermission();
     const permBadge =
       notifPerm === 'granted'
@@ -248,12 +258,21 @@ export const settingsModule = {
 
       <div class="card mb-4">
         <div class="card-header">
-          <h3 class="card-title">👨‍👩‍👧‍👦 Dokuyucu Ailesi — Aile Fertleri</h3>
-          <button id="add-family-btn" class="btn btn-primary btn-sm">+ Yeni Aile Ferdi Ekle</button>
+          <h3 class="card-title">👨‍👩‍👧‍👦 Yönetici Paneli — Aile Hesapları</h3>
+          ${isFamilyAdmin ? '<button id="add-family-btn" class="btn btn-primary btn-sm">+ Hesap Oluştur</button>' : ''}
         </div>
         <p class="text-sm text-muted mb-3">
-          Her aile ferdi kendi Supabase e-posta/şifresiyle giriş yapar. Bu cihazdaki isim listesi yereldir; yeni cihazda tekrar ekleyin.
+          Yönetici e-posta ve ilk şifreyi belirler. Hesap Supabase Auth’a anında eklenir; parolalar uygulamada saklanmaz. Her cihazdaki aile listesi yereldir.
         </p>
+        ${
+          !supaSession?.user
+            ? '<p class="text-sm text-muted mb-3">Yönetici hesabıyla giriş yaparak aile hesaplarını yönetin.</p>'
+            : isFamilyAdmin
+              ? '<p class="text-xs text-muted mb-3">Yeni cihazda yönetici hesabıyla giriş yapın; aile üyesi listesi o cihazda oluşturulmalıdır.</p>'
+              : adminAccessError
+                ? `<p class="text-sm text-danger mb-3">Yönetici yetkisi doğrulanamadı: ${escapeHtml(adminAccessError)}</p>`
+                : '<p class="text-sm text-muted mb-3">Aile hesabı oluşturma yetkisi yalnızca yöneticidedir.</p>'
+        }
         <div class="list">
           ${familyProfiles
             .map(
@@ -269,7 +288,7 @@ export const settingsModule = {
               </div>
               <div class="flex gap-2">
                 ${
-                  activeProf?.id !== p.id
+                  isFamilyAdmin && activeProf?.id !== p.id
                     ? `<button class="btn btn-ghost btn-sm" data-del-prof="${p.id}" title="Profili Sil">🗑️</button>`
                     : ''
                 }
@@ -496,69 +515,73 @@ export const settingsModule = {
       }
     });
 
-    this.container.querySelector('#add-family-btn').addEventListener('click', () => {
+    const addFamilyBtn = this.container.querySelector('#add-family-btn');
+    if (addFamilyBtn) addFamilyBtn.addEventListener('click', () => {
       openModal({
-        title: 'Yeni Aile Ferdi Ekle',
+        title: 'Supabase Aile Hesabı Oluştur',
         size: 'sm',
         contentHtml: `
           <form id="add-fam-form">
             <div class="form-group">
-              <label class="form-label">Avatar</label>
-              <div class="flex flex-wrap gap-1">
-                ${AVATAR_OPTIONS.map(
-                  (av, i) =>
-                    `<button type="button" class="btn btn-sm ${i === 2 ? 'btn-primary' : 'btn-secondary'}" data-fam-av="${av}">${av}</button>`
-                ).join('')}
-              </div>
-              <input type="hidden" name="avatar" value="${AVATAR_OPTIONS[2]}" />
-            </div>
-            <div class="form-group">
               <label class="form-label">Ad Soyad *</label>
-              <input class="input" name="name" required placeholder="Örn: Burak DOKUYUCU" />
+              <input class="input" name="name" required maxlength="80" placeholder="Örn: Ayşe" />
             </div>
             <div class="form-group">
-              <label class="form-label">Supabase e-posta adresi *</label>
-              <input class="input" type="email" name="email" required autocomplete="username" />
+              <label class="form-label">Giriş e-postası *</label>
+              <input class="input" type="email" name="email" required maxlength="254" autocomplete="username" />
             </div>
             <div class="form-group">
-              <label class="form-label">Rol</label>
-              <select class="select" name="role">
-                <option value="Aile Ferdi">Aile Ferdi</option>
-                <option value="Yönetici">Yönetici</option>
-              </select>
+              <label class="form-label">İlk şifre (en az 8 karakter) *</label>
+              <input class="input" type="password" name="password" required minlength="8" maxlength="128" autocomplete="new-password" />
             </div>
+            <p class="text-xs text-muted mb-3">Hesap doğrulanmış olarak oluşturulur. İlk şifreyi aile ferdine güvenli şekilde iletin.</p>
             <div class="flex justify-end gap-2">
               <button type="button" class="btn btn-secondary" data-close>İptal</button>
-              <button type="submit" class="btn btn-primary">Ekle</button>
+              <button type="submit" class="btn btn-primary">Supabase Hesabı Oluştur</button>
             </div>
           </form>
         `,
         onMount: (body, close) => {
-          const avInp = body.querySelector('input[name="avatar"]');
-          body.querySelectorAll('[data-fam-av]').forEach((b) => {
-            b.addEventListener('click', () => {
-              avInp.value = b.dataset.famAv;
-              body.querySelectorAll('[data-fam-av]').forEach((x) => {
-                x.className = `btn btn-sm ${x === b ? 'btn-primary' : 'btn-secondary'}`;
-              });
-            });
-          });
           body.querySelector('[data-close]').addEventListener('click', close);
           body.querySelector('#add-fam-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const fd = new FormData(e.target);
+            const form = e.currentTarget;
+            if (!form.reportValidity()) return;
+            const fd = new FormData(form);
+            const name = String(fd.get('name') || '').trim();
+            const email = String(fd.get('email') || '').trim().toLowerCase();
+            const password = String(fd.get('password') || '');
+            const submit = form.querySelector('[type="submit"]');
+            let createdUser = null;
+            if (familyProfiles.some((profile) => String(profile.email || '').trim().toLowerCase() === email)) {
+              showToast('Bu e-posta bu cihazdaki aile listesine zaten eklenmiş.', 'warning');
+              return;
+            }
+            submit.disabled = true;
+            submit.textContent = 'Supabase hesabı oluşturuluyor...';
             try {
+              const result = await createFamilySupabaseUser({ name, email, password });
+              createdUser = result.user;
               await createProfile({
-                name: String(fd.get('name')),
-                role: String(fd.get('role')),
-                avatar: String(fd.get('avatar')),
-                email: String(fd.get('email'))
+                name,
+                role: 'Aile Ferdi',
+                avatar: '🧑',
+                email,
+                authUserId: createdUser.id
               });
-              showToast('Aile ferdi eklendi. İlk girişte Supabase hesabı oluşturabilirsiniz.', 'success');
+              showToast('Supabase hesabı oluşturuldu. Aile ferdi artık giriş yapabilir.', 'success');
               close();
               this.render();
             } catch (err) {
-              showToast(err.message, 'error');
+              showToast(
+                createdUser
+                  ? `Supabase hesabı oluşturuldu ancak bu cihazın aile listesine eklenemedi. Giriş ekranından e-posta ile giriş yapın. ${err.message}`
+                  : err.message,
+                'error',
+                8000
+              );
+              submit.disabled = false;
+              submit.textContent = 'Supabase Hesabı Oluştur';
             }
           });
         }

@@ -2,11 +2,10 @@
  * DOKUYUCU - Aile Profili Giris Ekrani
  */
 
-import { createProfile, listProfiles, activateSupabaseProfile } from '../core/family.js';
+import { listProfiles, activateSupabaseProfile } from '../core/family.js';
 import {
   getSupabaseConfig,
   loginSupabaseRaw,
-  signUpSupabase,
   applySupabaseSession,
   syncNow as syncSupabaseNow
 } from '../core/supabaseSync.js';
@@ -60,19 +59,21 @@ export async function showFamilyGate() {
 
     const renderProfiles = async (selectedId = null) => {
       const profiles = await listProfiles();
-      const selected = profiles.find((profile) => profile.id === selectedId) || profiles[0] || null;
+      const selected = selectedId === 'other'
+        ? null
+        : profiles.find((profile) => profile.id === selectedId) || profiles[0] || null;
 
       gate.innerHTML = `
         <div class="card auth-card" style="max-width:500px;width:100%;">
           <div class="flex items-center gap-3 mb-4">
             <img src="./assets/icon.svg" alt="DOKUYUCU" style="width:44px;height:44px;border-radius:10px;" />
             <div>
-              <h2 style="margin:0;font-size:1.3rem;font-weight:750;">Aile Fertleri</h2>
-              <div class="text-xs text-muted" style="margin-top:3px;">Adınızı seçip kendi hesap şifrenizle giriş yapın</div>
+              <h2 style="margin:0;font-size:1.3rem;font-weight:750;">DOKUYUCU Girişi</h2>
+              <div class="text-xs text-muted" style="margin-top:3px;">E-posta ve şifrenizle giriş yapın</div>
             </div>
           </div>
           <p class="text-xs text-muted mb-3">
-            Her ferdin Supabase hesabı ve verileri ayrıdır. Bu cihazdaki isim listesi yalnızca giriş kolaylığı içindir.
+            Hesaplar yönetici tarafından oluşturulur. Aile üyesi listesi bu cihazda saklanır.
           </p>
           ${
             profiles.length
@@ -87,39 +88,29 @@ export async function showFamilyGate() {
                       `
                     )
                     .join('')}
-                </div>
-                <form id="profile-login-form" class="mb-4">
-                  <div class="form-group">
-                    <label class="form-label">E-posta</label>
-                    <input class="input" type="email" name="email" required autocomplete="username"
-                      value="${escapeHtml(selected.email || '')}" placeholder="ornek@mail.com" />
-                  </div>
-                  <div class="form-group">
-                    <label class="form-label">Supabase hesap şifresi</label>
-                    <div class="pw-field-wrap">
-                      <input class="input" type="password" name="password" required autofocus autocomplete="current-password" />
-                      <button type="button" class="pw-toggle-btn" data-pw-toggle aria-label="Şifreyi göster">👁️</button>
-                    </div>
-                  </div>
-                  <button type="submit" class="btn btn-primary w-full">Giriş Yap</button>
-                  <button type="button" id="create-account-btn" class="btn btn-secondary w-full" style="margin-top:8px;">Bu aile ferdi için hesap oluştur</button>
-                </form>`
-              : '<p class="text-sm text-muted mb-4">Henüz aile ferdi eklenmedi. İlk üyeyi aşağıdan ekleyin.</p>'
+                </div>`
+              : '<p class="text-sm text-muted mb-4">Henüz bu cihazda aile üyesi yok. Yönetici hesabıyla giriş yapın.</p>'
           }
-          <details ${profiles.length ? '' : 'open'}>
-            <summary class="btn btn-secondary w-full" style="cursor:pointer;text-align:center;">＋ Aile Ferdi Ekle</summary>
-            <form id="add-family-form" style="margin-top:14px;">
-              <div class="form-group">
-                <label class="form-label">Ad Soyad</label>
-                <input class="input" name="name" required maxlength="80" placeholder="Örn: Ayşe" />
+          <form id="profile-login-form">
+            <div class="form-group">
+              <label class="form-label">E-posta</label>
+              <input class="input" type="email" name="email" required autocomplete="username"
+                value="${escapeHtml(selected?.email || '')}" placeholder="ornek@mail.com" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Şifre</label>
+              <div class="pw-field-wrap">
+                <input class="input" type="password" name="password" required autofocus autocomplete="current-password" />
+                <button type="button" class="pw-toggle-btn" data-pw-toggle aria-label="Şifreyi göster">👁️</button>
               </div>
-              <div class="form-group">
-                <label class="form-label">E-posta adresi</label>
-                <input class="input" type="email" name="email" required autocomplete="username" placeholder="ornek@mail.com" />
-              </div>
-              <button type="submit" class="btn btn-primary w-full">Aile Ferdini Ekle</button>
-            </form>
-          </details>
+            </div>
+            <button type="submit" class="btn btn-primary w-full">Giriş Yap</button>
+            ${
+              profiles.length
+                ? '<button type="button" id="other-account-btn" class="btn btn-secondary w-full" style="margin-top:8px;">Yönetici / farklı hesap ile giriş</button>'
+                : ''
+            }
+          </form>
         </div>
       `;
       bindPasswordEnhancements(gate);
@@ -127,90 +118,44 @@ export async function showFamilyGate() {
       gate.querySelectorAll('[data-select-profile]').forEach((button) => {
         button.addEventListener('click', () => renderProfiles(button.dataset.selectProfile));
       });
+      gate.querySelector('#other-account-btn')?.addEventListener('click', () => renderProfiles('other'));
 
       const loginForm = gate.querySelector('#profile-login-form');
-      if (loginForm) {
-        const signIn = async (createAccount) => {
-          if (!loginForm.reportValidity()) return;
-          const fd = new FormData(loginForm);
-          const email = String(fd.get('email') || '').trim();
-          const password = String(fd.get('password') || '');
-          if (selected.email && String(selected.email).trim().toLowerCase() !== email.toLowerCase()) {
-            showToast('Seçili aile ferdinin kayıtlı e-posta adresini kullanın.', 'warning');
-            return;
-          }
-          if (createAccount && password.length < 6) {
-            showToast('Supabase hesabı için şifre en az 6 karakter olmalıdır.', 'warning');
-            return;
-          }
-          const submit = loginForm.querySelector('[type="submit"]');
-          const create = gate.querySelector('#create-account-btn');
-          submit.disabled = true;
-          create.disabled = true;
-          submit.textContent = createAccount ? 'Hesap oluşturuluyor...' : 'Giriş yapılıyor...';
-
-          try {
-            const authData = createAccount
-              ? await signUpSupabase(email, password).then((result) => {
-                  if (result.needsEmailConfirm) {
-                    showToast('Hesap oluşturuldu. E-postanızı doğrulayın, sonra giriş yapın.', 'info', 7000);
-                    return null;
-                  }
-                  return result.session;
-                })
-              : await loginSupabaseRaw(email, password);
-            if (!authData) return;
-
-            const profile = await activateSupabaseProfile({
-              email,
-              name: selected.name,
-              profileId: selected.id
-            });
-            applySupabaseSession(authData);
-            try {
-              await syncSupabaseNow();
-            } catch (err) {
-              showToast(`Giriş başarılı; bulut eşitlemesi başarısız: ${err.message}`, 'warning', 7000);
-            }
-            openApp(profile);
-          } catch (err) {
-            showToast(err.message || 'Giriş başarısız.', 'error', 6000);
-          } finally {
-            if (gate.isConnected) {
-              submit.disabled = false;
-              create.disabled = false;
-              submit.textContent = 'Giriş Yap';
-            }
-          }
-        };
-
-        loginForm.addEventListener('submit', (event) => {
-          event.preventDefault();
-          signIn(false);
-        });
-        gate.querySelector('#create-account-btn').addEventListener('click', () => signIn(true));
-      }
-
-      gate.querySelector('#add-family-form').addEventListener('submit', async (event) => {
-        event.preventDefault();
-        const form = event.currentTarget;
-        const fd = new FormData(form);
-        const submit = form.querySelector('[type="submit"]');
+      const signIn = async () => {
+        if (!loginForm.reportValidity()) return;
+        const fd = new FormData(loginForm);
+        const email = String(fd.get('email') || '').trim();
+        const submit = loginForm.querySelector('[type="submit"]');
         submit.disabled = true;
-        submit.textContent = 'Ekleniyor...';
+        submit.textContent = 'Giriş yapılıyor...';
+
         try {
-          const profile = await createProfile({
-            name: String(fd.get('name') || ''),
-            email: String(fd.get('email') || '').trim(),
-            useDefaultDb: false
+          const authData = await loginSupabaseRaw(email, String(fd.get('password') || ''));
+          const profile = await activateSupabaseProfile({
+            email,
+            name: selected?.name || email.split('@')[0],
+            profileId: selected?.id || '',
+            authUserId: authData.user.id
           });
-          showToast('Aile ferdi eklendi.', 'success');
-          await renderProfiles(profile.id);
+          applySupabaseSession(authData);
+          try {
+            await syncSupabaseNow();
+          } catch (err) {
+            showToast(`Giriş başarılı; bulut eşitlemesi başarısız: ${err.message}`, 'warning', 7000);
+          }
+          openApp(profile);
         } catch (err) {
-          submit.disabled = false;
-          submit.textContent = 'Aile Ferdini Ekle';
-          showToast(err.message || 'Aile ferdi eklenemedi.', 'error');
+          showToast(err.message || 'Giriş başarısız.', 'error', 6000);
+        } finally {
+          if (gate.isConnected) {
+            submit.disabled = false;
+            submit.textContent = 'Giriş Yap';
+          }
         }
+      };
+      loginForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        signIn();
       });
     };
 

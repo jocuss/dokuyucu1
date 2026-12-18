@@ -106,16 +106,6 @@ export async function signInSupabase(email, password) {
   return session;
 }
 
-export async function signUpSupabase(email, password) {
-  const data = await authFetch('/signup', { email, password });
-  if (data.access_token) {
-    const session = saveSession(data);
-    if (getActiveProfile()) await syncNow();
-    return { session, needsEmailConfirm: false };
-  }
-  return { session: null, needsEmailConfirm: true };
-}
-
 export async function signOutSupabase() {
   saveSession(null);
   eventBus.emit('sync:updated', {});
@@ -139,6 +129,35 @@ async function getValidToken() {
     }
   }
   return { cfg, session };
+}
+
+async function callFamilyAdminFunction(payload) {
+  const auth = await getValidToken();
+  if (!auth) throw new Error('Yönetici işlemi için Supabase hesabıyla giriş yapın.');
+
+  const res = await fetch(`${auth.cfg.url}/functions/v1/admin-family-user`, {
+    method: 'POST',
+    headers: {
+      apikey: auth.cfg.anonKey,
+      Authorization: `Bearer ${auth.session.access_token}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(payload)
+  });
+  const result = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(result.error || `Yönetici işlemi başarısız oldu (${res.status}).`);
+  }
+  return result;
+}
+
+export async function canManageFamilyAccounts() {
+  const result = await callFamilyAdminFunction({ action: 'authorize' });
+  return result.authorized === true;
+}
+
+export async function createFamilySupabaseUser({ name, email, password }) {
+  return callFamilyAdminFunction({ action: 'create_user', name, email, password });
 }
 
 async function upsertRows(rows) {

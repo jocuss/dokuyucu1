@@ -62,6 +62,7 @@ export async function createProfile({
   role = 'Aile Ferdi',
   avatar = '🧑',
   email = '',
+  authUserId = '',
   password,
   useDefaultDb = false
 }) {
@@ -83,6 +84,7 @@ export async function createProfile({
     email: normalizedEmail,
     role,
     avatar,
+    ...(authUserId ? { authUserId } : {}),
     ...(credentials ? { salt: credentials.salt, verifier: credentials.verifier } : {}),
     dbName: useDefaultDb ? 'dokuyucu_db' : `dokuyucu_db_${id}`,
     createdAt: nowIso(),
@@ -113,7 +115,7 @@ export async function authenticateProfile(profileId, password) {
   return profile;
 }
 
-export async function activateSupabaseProfile({ email, name, profileId = '' }) {
+export async function activateSupabaseProfile({ email, name, profileId = '', authUserId = '' }) {
   const normalizedEmail = String(email || '').trim().toLowerCase();
   if (!normalizedEmail) throw new Error('E-posta adresi bulunamadı.');
 
@@ -140,11 +142,13 @@ export async function activateSupabaseProfile({ email, name, profileId = '' }) {
       role: 'Kullanıcı',
       avatar: '🧑',
       email: normalizedEmail,
+      authUserId,
       useDefaultDb: false
     });
   } else {
     const isLegacyProfile = !profile.email;
     profile.email = normalizedEmail;
+    if (authUserId) profile.authUserId = authUserId;
     if (name && isLegacyProfile) profile.name = String(name).trim();
     profile.updatedAt = nowIso();
 
