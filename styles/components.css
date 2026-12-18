@@ -52,6 +52,12 @@
   border-color: var(--card-hover-border);
 }
 
+.dashboard-welcome {
+  background:
+    linear-gradient(135deg, var(--primary-soft), transparent 78%),
+    var(--card-bg);
+}
+
 .card-header {
   display: flex;
   align-items: center;
@@ -648,7 +654,7 @@
   padding: 6px 8px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: var(--bg-muted);
   font-size: 0.86rem;
 }
 
@@ -670,7 +676,7 @@
   padding: 5px 9px;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--bg);
+  background: var(--bg-muted);
   font-size: 0.78rem;
 }
 
@@ -720,7 +726,7 @@
   padding: 13px 15px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
-  background: var(--bg);
+  background: var(--card-bg);
   cursor: pointer;
   text-align: left;
   width: 100%;

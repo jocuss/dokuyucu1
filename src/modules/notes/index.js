@@ -181,7 +181,7 @@ export const notesModule = {
           ${(note.tags || []).map((t) => `<span class="badge">#${escapeHtml(t)}</span>`).join('')}
         </div>
 
-        <div class="card mb-3" style="background:var(--bg);">
+        <div class="card mb-3">
           ${note.content ? renderMarkdown(note.content) : '<span class="text-sm text-muted">İçerik yok.</span>'}
         </div>
 

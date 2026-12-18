@@ -42,7 +42,7 @@ export const dashboardModule = {
     const expense = monthTx.filter((t) => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
 
     this.container.innerHTML = `
-      <div class="card mb-4" style="background:linear-gradient(135deg,var(--primary-soft),transparent);">
+      <div class="card dashboard-welcome mb-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 style="margin:0 0 4px 0;">Hoş Geldiniz 👋</h2>
