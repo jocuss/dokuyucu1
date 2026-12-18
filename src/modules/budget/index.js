@@ -47,7 +47,8 @@ export const budgetModule = {
     const savingsRate = income > 0 ? Math.max(0, Math.round(((income - expense) / income) * 100)) : 0;
 
     this.container.innerHTML = `
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div class="budget-page">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 budget-toolbar">
         <div class="flex items-center gap-2">
           <label class="form-label" style="margin:0;">Dönem:</label>
           <input id="budget-month" type="month" class="input" style="width:auto;" value="${this.state.month}" />
@@ -83,6 +84,7 @@ export const budgetModule = {
       </div>
 
       <div id="budget-body"></div>
+      </div>
     `;
 
     this.container.querySelector('#budget-month').addEventListener('change', (e) => {
@@ -194,7 +196,7 @@ export const budgetModule = {
     }
 
     body.innerHTML = `
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center justify-between mb-4 budget-section-toolbar">
         <p class="text-sm text-muted" style="margin:0;">Kategoriler için aylık harcama tavanı belirleyin.</p>
         <button id="add-limit-btn" class="btn btn-primary btn-sm">+ Kategori Limiti Ekle</button>
       </div>
@@ -214,7 +216,7 @@ export const budgetModule = {
                       <strong>${escapeHtml(l.category)}</strong>
                       <button class="btn btn-ghost btn-sm" data-del-goal="${l.id}">🗑️</button>
                     </div>
-                    <div class="flex justify-between text-sm mb-2">
+                    <div class="flex justify-between text-sm mb-2 budget-values-row">
                       <span>Harcanan: <strong>${formatCurrency(spent, currency)}</strong></span>
                       <span>Limit: <strong>${formatCurrency(target, currency)}</strong></span>
                     </div>
@@ -283,7 +285,7 @@ export const budgetModule = {
   renderSavings(body, goals, currency) {
     const savings = goals.filter((g) => g.kind === 'saving');
     body.innerHTML = `
-      <div class="flex items-center justify-between mb-4">
+      <div class="flex items-center justify-between mb-4 budget-section-toolbar">
         <p class="text-sm text-muted" style="margin:0;">Tasarruf hedeflerinizi ve birikimlerinizi takip edin.</p>
         <button id="add-saving-btn" class="btn btn-primary btn-sm">+ Yeni Tasarruf Hedefi</button>
       </div>
@@ -302,7 +304,7 @@ export const budgetModule = {
                       <strong>${escapeHtml(s.title)}</strong>
                       <button class="btn btn-ghost btn-sm" data-del-sav="${s.id}">🗑️</button>
                     </div>
-                    <div class="flex justify-between text-sm mb-2">
+                    <div class="flex justify-between text-sm mb-2 budget-values-row">
                       <span>Biriken: <strong>${formatCurrency(current, currency)}</strong></span>
                       <span>Hedef: <strong>${formatCurrency(target, currency)}</strong></span>
                     </div>
