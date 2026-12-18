@@ -5,6 +5,17 @@
 import { db } from '../../core/db.js';
 import { escapeHtml, formatCurrency, formatDateTR, todayStr, currentMonthStr } from '../../core/utils.js';
 
+const TASK_PRIORITY = {
+  urgent: { label: 'Acil', icon: '🚨', badgeClass: 'badge-danger', rank: 0 },
+  high: { label: 'Yüksek', icon: '⬆️', badgeClass: 'badge-warning', rank: 1 },
+  normal: { label: 'Normal', icon: '●', badgeClass: 'badge-primary', rank: 2 },
+  low: { label: 'Düşük', icon: '↓', badgeClass: '', rank: 3 }
+};
+
+function getTaskPriority(task) {
+  return TASK_PRIORITY[task.priority] || TASK_PRIORITY.normal;
+}
+
 export const dashboardModule = {
   id: 'dashboard',
   title: 'Özet Panel',
@@ -33,8 +44,13 @@ export const dashboardModule = {
     ]);
 
     const pendingTasks = tasks.filter((t) => t.status !== 'done');
-    const todayTasks = pendingTasks.filter((t) => !t.dueDate || t.dueDate === today).slice(0, 5);
-    const doneHabitsToday = habits.filter((h) => (h.completions || []).includes(today)).length;
+    const todayTasks = pendingTasks
+      .filter((t) => !t.dueDate || t.dueDate === today)
+      .sort((a, b) => getTaskPriority(a).rank - getTaskPriority(b).rank ||
+        (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'))
+      .slice(0, 5);
+    const completedHabitsToday = habits.filter((h) => (h.completions || []).includes(today));
+    const doneHabitsToday = completedHabitsToday.length;
     const activeProjects = projects.filter((p) => p.status === 'active');
 
     const monthTx = transactions.filter((t) => (t.date || '').startsWith(month));
@@ -66,6 +82,15 @@ export const dashboardModule = {
           <span class="stat-label">Günlük Alışkanlıklar</span>
           <span class="stat-value">${doneHabitsToday} / ${habits.length}</span>
           <span class="stat-sub">Bugün tamamlanan</span>
+          <div class="dashboard-habit-list" aria-label="Bugün tamamlanan alışkanlıklar">
+            ${
+              completedHabitsToday.length
+                ? completedHabitsToday
+                    .map((habit) => `<span class="dashboard-habit-item">✓ ${escapeHtml(habit.title)}</span>`)
+                    .join('')
+                : '<span class="dashboard-habit-empty">Henüz tamamlanan yok.</span>'
+            }
+          </div>
         </div>
         <div class="card stat-card">
           <span class="stat-label">Bu Ay Net Bütçe</span>
@@ -90,13 +115,18 @@ export const dashboardModule = {
               ? '<div class="text-sm text-muted">Bugün için bekleyen görev yok.</div>'
               : `<div class="list">
                   ${todayTasks
-                    .map(
-                      (t) => `
-                    <div class="list-item">
-                      <span>${escapeHtml(t.title)}</span>
-                      <span class="badge">${t.dueDate ? formatDateTR(t.dueDate) : 'Tarihsiz'}</span>
-                    </div>`
-                    )
+                    .map((t) => {
+                      const priority = getTaskPriority(t);
+                      const priorityClass = priority.badgeClass.replace('badge-', '') || 'low';
+                      return `
+                        <div class="list-item dashboard-task dashboard-task--${priorityClass}">
+                          <div class="dashboard-task-main">
+                            <span class="dashboard-task-title">${escapeHtml(t.title)}</span>
+                            <span class="badge ${priority.badgeClass}">${priority.icon} ${priority.label}</span>
+                          </div>
+                          <span class="badge">${t.dueDate ? formatDateTR(t.dueDate) : 'Tarihsiz'}</span>
+                        </div>`;
+                    })
                     .join('')}
                 </div>`
           }

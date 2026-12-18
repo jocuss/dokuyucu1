@@ -1049,6 +1049,75 @@
   }
 }
 
+.dashboard-habit-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 8px;
+}
+
+.dashboard-habit-item,
+.dashboard-habit-empty {
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-habit-item {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.dashboard-habit-empty {
+  background: var(--bg-muted);
+  color: var(--text-muted);
+}
+
+.dashboard-task {
+  align-items: flex-start;
+  border-left: 3px solid var(--primary);
+}
+
+.dashboard-task--danger {
+  border-left-color: var(--danger);
+}
+
+.dashboard-task--warning {
+  border-left-color: var(--warning);
+}
+
+.dashboard-task--primary {
+  border-left-color: var(--primary);
+}
+
+.dashboard-task--low {
+  border-left-color: var(--text-muted);
+}
+
+.dashboard-task-main {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.dashboard-task-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .dashboard-task {
+    flex-wrap: wrap;
+    padding: 10px;
+  }
+}
+
 @media (max-width: 640px) {
   .budget-page,
   .budget-page .grid > * {
