@@ -4,6 +4,7 @@
  */
 
 import { escapeHtml } from './utils.js';
+import { icon } from '../ui/icons.js';
 
 function formatInline(escapedLine) {
   let out = escapedLine;
@@ -97,7 +98,7 @@ export function renderMarkdown(rawText = '') {
       }
       const checked = taskMatch[1].toLowerCase() === 'x';
       html.push(
-        `<li class="md-check-li">${checked ? '☑️' : '⬜'} <span class="${checked ? 'md-done' : ''}">${formatInline(taskMatch[2])}</span></li>`
+        `<li class="md-check-li">${icon(checked ? 'check-square' : 'square', { variant: checked ? 'fill' : 'regular' })} <span class="${checked ? 'md-done' : ''}">${formatInline(taskMatch[2])}</span></li>`
       );
       continue;
     }

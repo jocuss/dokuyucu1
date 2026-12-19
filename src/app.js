@@ -9,11 +9,13 @@ import { syncEngine } from './core/syncEngine.js';
 import { eventBus } from './core/eventBus.js';
 import { todayStr } from './core/utils.js';
 import { isNotificationsEnabled, sendBrowserNotification } from './core/notifications.js';
-import { getActiveProfile, logoutProfile, restoreSessionIfAny } from './core/family.js';
+import { restoreSessionIfAny, getActiveProfile, logoutProfile } from './core/family.js';
 import { initAutoCloudSync, setSessionCloudPassword } from './core/cloudSync.js';
 import { initSupabaseSync, syncNow as syncSupabaseNow } from './core/supabaseSync.js';
 import { showFamilyGate } from './ui/familyGate.js';
 import { showToast } from './ui/toast.js';
+import { icon, iconBadge, navigationIcon } from './ui/icons.js';
+import { escapeHtml } from './core/utils.js';
 
 import { dashboardModule } from './modules/dashboard/index.js';
 import { dailyModule } from './modules/daily/index.js';
@@ -48,7 +50,7 @@ function updateActiveProfileUI() {
   if (!box || !nameEl) return;
   if (prof) {
     box.style.display = 'flex';
-    nameEl.textContent = `${prof.avatar || '🧑'} ${prof.name}`;
+    nameEl.innerHTML = `${icon('user-circle', { size: 18 })}<span>${escapeHtml(prof.name)}</span>`;
   } else {
     box.style.display = 'none';
   }
@@ -61,6 +63,10 @@ function applyTheme(theme) {
     'content',
     isDark ? '#080c14' : '#f5f6f8'
   );
+  document.querySelector('#theme-toggle-btn use')?.setAttribute(
+    'href',
+    `./assets/phosphor-icons.svg#${isDark ? 'sun' : 'moon'}`
+  );
 }
 
 function renderNav(activeId) {
@@ -70,7 +76,7 @@ function renderNav(activeId) {
     .map(
       (m) => `
       <button class="nav-item ${m.id === activeId ? 'active' : ''}" data-route="${m.id}">
-        <span class="nav-icon">${m.icon}</span>
+        <span class="nav-icon">${navigationIcon(m.icon)}</span>
         <span>${m.title}</span>
       </button>
     `
@@ -93,7 +99,7 @@ function renderNav(activeId) {
     .map(
       (m) => `
       <button class="bottom-nav-btn ${m.id === activeId ? 'active' : ''}" data-route="${m.id}">
-        <span>${m.icon}</span>
+        <span class="nav-icon">${navigationIcon(m.icon)}</span>
         <span>${m.title.split(' ')[0]}</span>
       </button>
     `
@@ -115,7 +121,8 @@ async function navigate(moduleId) {
   currentModule = mod;
   window.location.hash = `#${mod.id}`;
 
-  document.getElementById('page-title').textContent = `${mod.icon} ${mod.title}`;
+  document.getElementById('page-title').innerHTML =
+    `${iconBadge(mod.icon, 'page-title-badge')}<span>${escapeHtml(mod.title)}</span>`;
   renderNav(mod.id);
 
   const container = document.getElementById('app-content');
@@ -131,7 +138,7 @@ function updateSyncBadge() {
   const el = document.getElementById('sync-status-badge');
   if (!el) return;
   const st = syncEngine.getStatus();
-  el.textContent = st.online ? '🟢 Yerel Depo (Çevrimiçi)' : '🟠 Çevrimdışı Mod (Aktif)';
+  el.innerHTML = `${icon(st.online ? 'check-circle' : 'cloud', { size: 16 })}<span>${st.online ? 'Yerel Depo (Çevrimiçi)' : 'Çevrimdışı Mod (Aktif)'}</span>`;
 }
 
 async function checkReminders() {
@@ -146,7 +153,7 @@ async function checkReminders() {
     const due = t.dueDate || today;
     if (due === today && t.reminderTime <= hhmm && !notifiedReminders.has(t.id)) {
       notifiedReminders.add(t.id);
-      showToast(`⏰ Hatırlatıcı: ${t.title} (${t.reminderTime})`, 'warning', 6000);
+      showToast(`Hatırlatıcı: ${t.title} (${t.reminderTime})`, 'warning', 6000);
       if (notifyBrowser) {
         sendBrowserNotification({
           title: 'DOKUYUCU — Görev Hatırlatıcısı',
@@ -191,7 +198,12 @@ async function handleSwitchProfile() {
 }
 
 async function bootstrap() {
-  // Keep the active profile on reload; request credentials only when no session exists.
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch((err) => {
+      console.warn('Service Worker kaydı yapılamadı:', err);
+    });
+  }
+
   const restoredProfile = await restoreSessionIfAny();
   if (!restoredProfile) await showFamilyGate();
 
@@ -236,13 +248,6 @@ async function bootstrap() {
         btn.style.display = 'none';
       };
     });
-
-    // Service Worker
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch((err) => {
-        console.warn('Service Worker kaydı yapılamadı:', err);
-      });
-    }
 
     // Hash yonlendirme
     window.addEventListener('hashchange', () => {

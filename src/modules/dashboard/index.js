@@ -4,22 +4,12 @@
 
 import { db } from '../../core/db.js';
 import { escapeHtml, formatCurrency, formatDateTR, todayStr, currentMonthStr } from '../../core/utils.js';
-
-const TASK_PRIORITY = {
-  urgent: { label: 'Acil', icon: '🚨', badgeClass: 'badge-danger', rank: 0 },
-  high: { label: 'Yüksek', icon: '⬆️', badgeClass: 'badge-warning', rank: 1 },
-  normal: { label: 'Normal', icon: '●', badgeClass: 'badge-primary', rank: 2 },
-  low: { label: 'Düşük', icon: '↓', badgeClass: '', rank: 3 }
-};
-
-function getTaskPriority(task) {
-  return TASK_PRIORITY[task.priority] || TASK_PRIORITY.normal;
-}
+import { icon, iconBadge } from '../../ui/icons.js';
 
 export const dashboardModule = {
   id: 'dashboard',
   title: 'Özet Panel',
-  icon: '🏠',
+  icon: 'house',
   order: 1,
 
   async mount(container, ctx) {
@@ -44,13 +34,8 @@ export const dashboardModule = {
     ]);
 
     const pendingTasks = tasks.filter((t) => t.status !== 'done');
-    const todayTasks = pendingTasks
-      .filter((t) => !t.dueDate || t.dueDate === today)
-      .sort((a, b) => getTaskPriority(a).rank - getTaskPriority(b).rank ||
-        (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31'))
-      .slice(0, 5);
-    const completedHabitsToday = habits.filter((h) => (h.completions || []).includes(today));
-    const doneHabitsToday = completedHabitsToday.length;
+    const todayTasks = pendingTasks.filter((t) => !t.dueDate || t.dueDate === today).slice(0, 5);
+    const doneHabitsToday = habits.filter((h) => (h.completions || []).includes(today)).length;
     const activeProjects = projects.filter((p) => p.status === 'active');
 
     const monthTx = transactions.filter((t) => (t.date || '').startsWith(month));
@@ -58,46 +43,41 @@ export const dashboardModule = {
     const expense = monthTx.filter((t) => t.type === 'expense').reduce((s, t) => s + Number(t.amount || 0), 0);
 
     this.container.innerHTML = `
-      <div class="card dashboard-welcome mb-4">
+      <div class="card mb-4" style="background:linear-gradient(135deg,var(--primary-soft),transparent);">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 style="margin:0 0 4px 0;">Hoş Geldiniz 👋</h2>
+            <h2 style="margin:0 0 4px 0;">Hoş Geldiniz</h2>
             <p class="text-sm text-muted" style="margin:0;">Bugün (${formatDateTR(today)}) için özet görünümünüz hazır.</p>
           </div>
           <div class="flex flex-wrap gap-2">
-            <button class="btn btn-primary btn-sm" data-nav="daily">+ Görev / Rutin</button>
-            <button class="btn btn-secondary btn-sm" data-nav="notes">+ Not Al</button>
-            <button class="btn btn-secondary btn-sm" data-nav="budget">+ Gelir / Gider</button>
+            <button class="btn btn-primary btn-sm" data-nav="daily">${icon('plus')} Görev / Rutin</button>
+            <button class="btn btn-secondary btn-sm" data-nav="notes">${icon('plus')} Not Al</button>
+            <button class="btn btn-secondary btn-sm" data-nav="budget">${icon('plus')} Gelir / Gider</button>
           </div>
         </div>
       </div>
 
       <div class="grid grid-4 mb-4">
         <div class="card stat-card">
+          ${iconBadge('check-circle', 'stat-icon-badge')}
           <span class="stat-label">Bekleyen Görevler</span>
           <span class="stat-value">${pendingTasks.length}</span>
           <span class="stat-sub">Bugün odaklı: ${todayTasks.length}</span>
         </div>
         <div class="card stat-card">
+          ${iconBadge('calendar-dots', 'stat-icon-badge')}
           <span class="stat-label">Günlük Alışkanlıklar</span>
           <span class="stat-value">${doneHabitsToday} / ${habits.length}</span>
           <span class="stat-sub">Bugün tamamlanan</span>
-          <div class="dashboard-habit-list" aria-label="Bugün tamamlanan alışkanlıklar">
-            ${
-              completedHabitsToday.length
-                ? completedHabitsToday
-                    .map((habit) => `<span class="dashboard-habit-item">✓ ${escapeHtml(habit.title)}</span>`)
-                    .join('')
-                : '<span class="dashboard-habit-empty">Henüz tamamlanan yok.</span>'
-            }
-          </div>
         </div>
         <div class="card stat-card">
+          ${iconBadge('wallet', 'stat-icon-badge')}
           <span class="stat-label">Bu Ay Net Bütçe</span>
           <span class="stat-value ${income - expense >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(income - expense, currency)}</span>
           <span class="stat-sub">Gider: ${formatCurrency(expense, currency)}</span>
         </div>
         <div class="card stat-card">
+          ${iconBadge('rocket-launch', 'stat-icon-badge')}
           <span class="stat-label">Aktif Projeler & Notlar</span>
           <span class="stat-value">${activeProjects.length} / ${notes.length}</span>
           <span class="stat-sub">Proje / Kayıtlı Not</span>
@@ -108,25 +88,20 @@ export const dashboardModule = {
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">Bugünün Öncelikli Görevleri</h3>
-            <button class="btn btn-ghost btn-sm" data-nav="daily">Tümünü Gör →</button>
+            <button class="btn btn-ghost btn-sm" data-nav="daily">Tümünü Gör ${icon('caret-right')}</button>
           </div>
           ${
             todayTasks.length === 0
               ? '<div class="text-sm text-muted">Bugün için bekleyen görev yok.</div>'
               : `<div class="list">
                   ${todayTasks
-                    .map((t) => {
-                      const priority = getTaskPriority(t);
-                      const priorityClass = priority.badgeClass.replace('badge-', '') || 'low';
-                      return `
-                        <div class="list-item dashboard-task dashboard-task--${priorityClass}">
-                          <div class="dashboard-task-main">
-                            <span class="dashboard-task-title">${escapeHtml(t.title)}</span>
-                            <span class="badge ${priority.badgeClass}">${priority.icon} ${priority.label}</span>
-                          </div>
-                          <span class="badge">${t.dueDate ? formatDateTR(t.dueDate) : 'Tarihsiz'}</span>
-                        </div>`;
-                    })
+                    .map(
+                      (t) => `
+                    <div class="list-item">
+                      <span>${escapeHtml(t.title)}</span>
+                      <span class="badge">${t.dueDate ? formatDateTR(t.dueDate) : 'Tarihsiz'}</span>
+                    </div>`
+                    )
                     .join('')}
                 </div>`
           }
@@ -135,7 +110,7 @@ export const dashboardModule = {
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">Aktif Projeler & Güvenlik</h3>
-            <button class="btn btn-ghost btn-sm" data-nav="projects">Projelere Git →</button>
+            <button class="btn btn-ghost btn-sm" data-nav="projects">Projelere Git ${icon('caret-right')}</button>
           </div>
           ${
             activeProjects.length === 0
@@ -154,7 +129,7 @@ export const dashboardModule = {
                 </div>`
           }
           <div class="text-xs text-muted">
-            🛡️ Son otomatik yerel yedek: ${lastBackup ? formatDateTR(lastBackup) : 'Henüz alınmadı'}
+            ${iconBadge('shield-check', 'icon-badge-sm')} Son otomatik yerel yedek: ${lastBackup ? formatDateTR(lastBackup) : 'Henüz alınmadı'}
           </div>
         </div>
       </div>

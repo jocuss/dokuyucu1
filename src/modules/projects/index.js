@@ -7,6 +7,7 @@ import { db } from '../../core/db.js';
 import { escapeHtml, formatDateTR, todayStr } from '../../core/utils.js';
 import { openModal, confirmDialog } from '../../ui/modal.js';
 import { showToast } from '../../ui/toast.js';
+import { icon } from '../../ui/icons.js';
 
 const STATUS_MAP = {
   planned: { label: 'Planlanıyor', cls: 'badge' },
@@ -25,7 +26,7 @@ const PRIORITY_MAP = {
 export const projectsModule = {
   id: 'projects',
   title: 'Projeler',
-  icon: '🚀',
+  icon: 'rocket-launch',
   order: 6,
 
   state: {
@@ -58,7 +59,7 @@ export const projectsModule = {
     this.container.innerHTML = `
       <div class="flex items-center justify-between mb-4">
         <p class="text-sm text-muted" style="margin:0;">Projelerinizi görevler ve proje notlarıyla tek yerden yönetin.</p>
-        <button id="add-proj-btn" class="btn btn-primary btn-sm">+ Yeni Proje</button>
+        <button id="add-proj-btn" class="btn btn-primary btn-sm">${icon('plus')} Yeni Proje</button>
       </div>
       ${
         projects.length === 0
@@ -87,8 +88,8 @@ export const projectsModule = {
                       <span class="text-xs text-muted">Son Tarih: ${formatDateTR(p.deadline)}</span>
                       <div class="flex gap-2">
                         <button class="btn btn-secondary btn-sm" data-open-proj="${p.id}">Detay</button>
-                        <button class="btn btn-ghost btn-sm" data-edit-proj="${p.id}">✏️</button>
-                        <button class="btn btn-ghost btn-sm" data-del-proj="${p.id}">🗑️</button>
+                        <button class="btn btn-ghost btn-sm" data-edit-proj="${p.id}" aria-label="Düzenle">${icon('pencil-simple')}</button>
+                        <button class="btn btn-ghost btn-sm" data-del-proj="${p.id}" aria-label="Sil">${icon('trash')}</button>
                       </div>
                     </div>
                   </div>
@@ -137,7 +138,7 @@ export const projectsModule = {
 
     this.container.innerHTML = `
       <div class="flex items-center justify-between mb-4">
-        <button id="back-projects" class="btn btn-secondary btn-sm">← Projelere Dön</button>
+        <button id="back-projects" class="btn btn-secondary btn-sm">${icon('caret-left')} Projelere Dön</button>
         <span class="${(STATUS_MAP[proj.status] || STATUS_MAP.active).cls}">${(STATUS_MAP[proj.status] || STATUS_MAP.active).label}</span>
       </div>
 
@@ -155,7 +156,7 @@ export const projectsModule = {
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">Proje Görevleri</h3>
-            <button id="add-proj-task" class="btn btn-primary btn-sm">+ Görev Ekle</button>
+            <button id="add-proj-task" class="btn btn-primary btn-sm">${icon('plus')} Görev Ekle</button>
           </div>
           <div class="list">
             ${
@@ -180,7 +181,7 @@ export const projectsModule = {
         <div class="card">
           <div class="card-header">
             <h3 class="card-title">Proje Notları</h3>
-            <button id="add-proj-note" class="btn btn-primary btn-sm">+ Not Ekle</button>
+            <button id="add-proj-note" class="btn btn-primary btn-sm">${icon('plus')} Not Ekle</button>
           </div>
           <div class="list">
             ${

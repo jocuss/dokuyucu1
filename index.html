@@ -9,8 +9,10 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="DOKUYUCU" />
   <title>DOKUYUCU — Kişisel Yönetim Merkezi</title>
-  <link rel="manifest" href="./manifest.json" />
+  <link rel="manifest" href="./site.webmanifest" />
   <link rel="icon" href="./assets/icon.svg" type="image/svg+xml" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/favicon-32x32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
   <link rel="stylesheet" href="./styles/tokens.css" />
   <link rel="stylesheet" href="./styles/layout.css" />
   <link rel="stylesheet" href="./styles/components.css" />
@@ -33,19 +35,19 @@
           <span id="active-profile-name" class="font-bold text-sm" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
           <button id="switch-profile-btn" class="btn btn-secondary btn-sm" style="padding:4px 8px;font-size:0.74rem;" title="Çıkış / Profil Değiştir">Çıkış</button>
         </div>
-        <div id="sync-status-badge">Yerel Depolama (Çevrimdışı Hazır)</div>
+        <div id="sync-status-badge" class="sync-status-badge"><svg class="ui-icon" width="16" height="16" viewBox="0 0 256 256" aria-hidden="true"><use href="./assets/phosphor-icons.svg#cloud"></use></svg><span>Yerel Depolama (Çevrimdışı Hazır)</span></div>
       </div>
     </aside>
 
     <div class="main-area">
       <header class="topbar">
         <div class="topbar-left">
-          <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" aria-label="Menüyü Aç">☰</button>
+          <button id="mobile-menu-btn" class="btn-icon mobile-menu-btn" aria-label="Menüyü Aç"><svg class="ui-icon" width="20" height="20" viewBox="0 0 256 256" aria-hidden="true"><use href="./assets/phosphor-icons.svg#list"></use></svg></button>
           <h1 id="page-title" class="topbar-title">Özet Panel</h1>
         </div>
         <div class="topbar-actions">
-          <button id="install-pwa-btn" class="btn btn-secondary btn-sm" style="display:none;">📲 Uygulamayı Kur</button>
-          <button id="theme-toggle-btn" class="btn-icon" title="Tema Değiştir" aria-label="Tema Değiştir">🌓</button>
+          <button id="install-pwa-btn" class="btn btn-secondary btn-sm" style="display:none;"><svg class="ui-icon" width="18" height="18" viewBox="0 0 256 256" aria-hidden="true"><use href="./assets/phosphor-icons.svg#download-simple"></use></svg> Uygulamayı Kur</button>
+          <button id="theme-toggle-btn" class="btn-icon" title="Tema Değiştir" aria-label="Tema Değiştir"><svg class="ui-icon" width="20" height="20" viewBox="0 0 256 256" aria-hidden="true"><use href="./assets/phosphor-icons.svg#moon"></use></svg></button>
         </div>
       </header>
 

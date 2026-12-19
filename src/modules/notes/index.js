@@ -8,13 +8,14 @@ import { renderMarkdown } from '../../core/markdown.js';
 import { escapeHtml, formatDateTimeTR, debounce, uuid } from '../../core/utils.js';
 import { openModal, confirmDialog } from '../../ui/modal.js';
 import { showToast } from '../../ui/toast.js';
+import { icon } from '../../ui/icons.js';
 
 const CATEGORIES = ['Tümü', 'Kişisel', 'İş', 'Fikir', 'Proje', 'Diğer'];
 
 export const notesModule = {
   id: 'notes',
   title: 'Notlar',
-  icon: '📝',
+  icon: 'note-pencil',
   order: 3,
 
   state: {
@@ -62,7 +63,7 @@ export const notesModule = {
             ${CATEGORIES.map((c) => `<option value="${c}" ${this.state.category === c ? 'selected' : ''}>${c}</option>`).join('')}
           </select>
         </div>
-        <button id="add-note-btn" class="btn btn-primary btn-sm">+ Yeni Not</button>
+        <button id="add-note-btn" class="btn btn-primary btn-sm">${icon('plus')} Yeni Not</button>
       </div>
 
       ${
@@ -81,10 +82,10 @@ export const notesModule = {
                       <div class="flex items-center justify-between gap-2 mb-2">
                         <span class="badge badge-primary">${escapeHtml(n.category || 'Diğer')}</span>
                         <div class="flex gap-1">
-                          <button class="btn btn-ghost btn-sm" data-view-note="${n.id}" title="Önizle">👁️</button>
-                          <button class="btn btn-ghost btn-sm" data-pin-note="${n.id}" title="${n.pinned ? 'Sabitlemeyi kaldır' : 'Sabitle'}">${n.pinned ? '📌' : '📍'}</button>
-                          <button class="btn btn-ghost btn-sm" data-edit-note="${n.id}" title="Düzenle">✏️</button>
-                          <button class="btn btn-ghost btn-sm" data-del-note="${n.id}" title="Sil">🗑️</button>
+                          <button class="btn btn-ghost btn-sm" data-view-note="${n.id}" title="Önizle" aria-label="Önizle">${icon('eye')}</button>
+                          <button class="btn btn-ghost btn-sm ${n.pinned ? 'text-primary' : ''}" data-pin-note="${n.id}" title="${n.pinned ? 'Sabitlemeyi kaldır' : 'Sabitle'}" aria-label="${n.pinned ? 'Sabitlemeyi kaldır' : 'Sabitle'}">${icon('push-pin')}</button>
+                          <button class="btn btn-ghost btn-sm" data-edit-note="${n.id}" title="Düzenle" aria-label="Düzenle">${icon('pencil-simple')}</button>
+                          <button class="btn btn-ghost btn-sm" data-del-note="${n.id}" title="Sil" aria-label="Sil">${icon('trash')}</button>
                         </div>
                       </div>
                       <h3 class="card-title mb-2" style="cursor:pointer;" data-view-note="${n.id}">${escapeHtml(n.title)}</h3>
@@ -94,8 +95,8 @@ export const notesModule = {
                     </div>
                     <div>
                       <div class="flex flex-wrap gap-1 mb-2">
-                        ${cl.length ? `<span class="badge badge-success">☑ ${clDone}/${cl.length}</span>` : ''}
-                        ${projTitle ? `<span class="badge">📁 ${escapeHtml(projTitle)}</span>` : ''}
+                        ${cl.length ? `<span class="badge badge-success">${icon('check-square')} ${clDone}/${cl.length}</span>` : ''}
+                        ${projTitle ? `<span class="badge">${icon('folder-simple')} ${escapeHtml(projTitle)}</span>` : ''}
                         ${(n.tags || []).map((t) => `<span class="badge">#${escapeHtml(t)}</span>`).join('')}
                       </div>
                       <div class="text-xs text-muted">Güncelleme: ${formatDateTimeTR(n.updatedAt)}</div>
@@ -181,7 +182,7 @@ export const notesModule = {
           ${(note.tags || []).map((t) => `<span class="badge">#${escapeHtml(t)}</span>`).join('')}
         </div>
 
-        <div class="card mb-3">
+        <div class="card mb-3" style="background:var(--card-bg);">
           ${note.content ? renderMarkdown(note.content) : '<span class="text-sm text-muted">İçerik yok.</span>'}
         </div>
 
@@ -205,7 +206,7 @@ export const notesModule = {
         }
 
         <div class="flex justify-end gap-2 mt-4">
-          <button type="button" class="btn btn-secondary" data-edit-from-pv>✏️ Düzenle</button>
+          <button type="button" class="btn btn-secondary" data-edit-from-pv>${icon('pencil-simple')} Düzenle</button>
           <button type="button" class="btn btn-primary" data-close>Kapat</button>
         </div>
       `,
@@ -284,16 +285,16 @@ export const notesModule = {
                   <span class="editor-tool-sep"></span>
                   <button type="button" class="editor-tool-btn" data-md-act="ul" title="Madde Listesi">• Liste</button>
                   <button type="button" class="editor-tool-btn" data-md-act="ol" title="Numaralı Liste">1. Liste</button>
-                  <button type="button" class="editor-tool-btn" data-md-act="check" title="Görev Maddesi">☑</button>
+                  <button type="button" class="editor-tool-btn" data-md-act="check" title="Görev Maddesi">${icon('check-square')}</button>
                   <span class="editor-tool-sep"></span>
-                  <button type="button" class="editor-tool-btn" data-md-act="quote" title="Alıntı">❝</button>
+                  <button type="button" class="editor-tool-btn" data-md-act="quote" title="Alıntı">${icon('file-text')}</button>
                   <button type="button" class="editor-tool-btn" data-md-act="code" title="Kod">&lt;/&gt;</button>
-                  <button type="button" class="editor-tool-btn" data-md-act="link" title="Bağlantı">🔗</button>
+                  <button type="button" class="editor-tool-btn" data-md-act="link" title="Bağlantı">${icon('link-simple')}</button>
                 </div>
                 <div class="editor-mode-tabs">
-                  <button type="button" class="editor-mode-btn active" data-ed-mode="write">✏️ Yaz</button>
-                  <button type="button" class="editor-mode-btn" data-ed-mode="split">◫ Bölünmüş</button>
-                  <button type="button" class="editor-mode-btn" data-ed-mode="preview">👁️ Önizle</button>
+                  <button type="button" class="editor-mode-btn active" data-ed-mode="write">${icon('pencil-simple')} Yaz</button>
+                  <button type="button" class="editor-mode-btn" data-ed-mode="split">${icon('list')} Bölünmüş</button>
+                  <button type="button" class="editor-mode-btn" data-ed-mode="preview">${icon('eye')} Önizle</button>
                 </div>
               </div>
               <div id="editor-body-area" class="editor-body-area">
@@ -311,7 +312,7 @@ export const notesModule = {
             <label class="form-label">Kontrol Listesi (Checklist)</label>
             <div class="flex gap-2 mb-2">
               <input id="cl-new-input" class="input" type="text" placeholder="Yeni kontrol maddesi yazın..." />
-              <button type="button" id="cl-add-btn" class="btn btn-secondary btn-sm">+ Ekle</button>
+              <button type="button" id="cl-add-btn" class="btn btn-secondary btn-sm">${icon('plus')} Ekle</button>
             </div>
             <div id="cl-list" class="list"></div>
           </div>
@@ -423,7 +424,7 @@ export const notesModule = {
             <div class="checklist-row ${c.done ? 'done' : ''}">
               <input type="checkbox" data-cl-toggle="${c.id}" ${c.done ? 'checked' : ''} />
               <span style="flex:1;">${escapeHtml(c.text)}</span>
-              <button type="button" class="btn btn-ghost btn-sm" data-cl-del="${c.id}">✕</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-cl-del="${c.id}" aria-label="Maddeden sil">${icon('x-circle')}</button>
             </div>`
             )
             .join('');

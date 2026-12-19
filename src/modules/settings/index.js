@@ -44,11 +44,12 @@ import {
 import { escapeHtml, formatDateTimeTR } from '../../core/utils.js';
 import { openModal, confirmDialog } from '../../ui/modal.js';
 import { showToast } from '../../ui/toast.js';
+import { icon, iconBadge } from '../../ui/icons.js';
 
 export const settingsModule = {
   id: 'settings',
   title: 'Yedekleme & Ayarlar',
-  icon: '⚙️',
+  icon: 'gear',
   order: 8,
 
   async mount(container, ctx) {
@@ -98,16 +99,13 @@ export const settingsModule = {
     this.container.innerHTML = `
       <div class="grid grid-2 mb-4">
         <div class="card">
-          <div class="card-header"><h3 class="card-title">🎨 Görünüm & Tercihler</h3></div>
+          <div class="card-header"><h3 class="card-title icon-heading">${iconBadge('gear', 'icon-badge-sm')} Görünüm & Tercihler</h3></div>
           <div class="form-group">
             <label class="form-label">Tema</label>
             <select id="set-theme" class="select">
               <option value="light" ${theme === 'light' ? 'selected' : ''}>Açık Tema</option>
               <option value="dark" ${theme === 'dark' ? 'selected' : ''}>Koyu Tema</option>
             </select>
-          </div>
-          <div class="flex justify-end mb-3">
-            <button type="button" id="save-theme-btn" class="btn btn-primary btn-sm">💾 Temayı Kaydet</button>
           </div>
           <div class="form-group">
             <label class="form-label">Para Birimi</label>
@@ -130,16 +128,16 @@ export const settingsModule = {
         </div>
 
         <div class="card">
-          <div class="card-header"><h3 class="card-title">💾 Manuel Yedekleme & Dışa Aktarma</h3></div>
+          <div class="card-header"><h3 class="card-title icon-heading">${iconBadge('floppy-disk', 'icon-badge-sm')} Manuel Yedekleme & Dışa Aktarma</h3></div>
           <p class="text-sm text-muted mb-3">
             Son manuel yedek: <strong>${lastManual ? formatDateTimeTR(lastManual) : 'Henüz alınmadı'}</strong>
           </p>
           <div class="flex flex-col gap-2">
-            <button id="exp-enc-btn" class="btn btn-primary">🔐 Şifreli Tam Yedek İndir (.dokuyucu)</button>
-            <button id="exp-json-btn" class="btn btn-secondary">📦 Standart JSON Yedek İndir (.json)</button>
+            <button id="exp-enc-btn" class="btn btn-primary">${icon('download-simple')} Şifreli Tam Yedek İndir (.dokuyucu)</button>
+            <button id="exp-json-btn" class="btn btn-secondary">${icon('file-text')} Standart JSON Yedek İndir (.json)</button>
             <div class="grid grid-2">
-              <button id="exp-csv-budget" class="btn btn-secondary btn-sm">📊 Bütçe CSV İndir</button>
-              <button id="exp-csv-tasks" class="btn btn-secondary btn-sm">✅ Görevler CSV İndir</button>
+              <button id="exp-csv-budget" class="btn btn-secondary btn-sm">${icon('chart-bar')} Bütçe CSV İndir</button>
+              <button id="exp-csv-tasks" class="btn btn-secondary btn-sm">${icon('check-square')} Görevler CSV İndir</button>
             </div>
           </div>
         </div>
@@ -147,7 +145,7 @@ export const settingsModule = {
 
       <div class="grid grid-2 mb-4">
         <div class="card">
-          <div class="card-header"><h3 class="card-title">📥 Yedekten Geri Yükle</h3></div>
+          <div class="card-header"><h3 class="card-title icon-heading">${iconBadge('arrow-counter-clockwise', 'icon-badge-sm')} Yedekten Geri Yükle</h3></div>
           <p class="text-sm text-muted mb-3">
             Daha önce aldığınız <code>.dokuyucu</code> (şifreli) veya <code>.json</code> yedek dosyasını seçin.
             Geri yüklemeden önce mevcut verileriniz otomatik anlık görüntü olarak korunur.
@@ -163,7 +161,7 @@ export const settingsModule = {
         </div>
 
         <div class="card">
-          <div class="card-header"><h3 class="card-title">🌐 Çevrimdışı & Senkronizasyon Durumu</h3></div>
+          <div class="card-header"><h3 class="card-title icon-heading">${iconBadge('cloud', 'icon-badge-sm')} Çevrimdışı & Senkronizasyon Durumu</h3></div>
           <div class="mb-2">
             <span class="badge badge-success">${escapeHtml(syncInfo.label)}</span>
           </div>
@@ -173,7 +171,7 @@ export const settingsModule = {
 
       <div class="card mb-4">
         <div class="card-header">
-          <h3 class="card-title">🗄️ Supabase — Otomatik SQL Bulut Veritabanı</h3>
+          <h3 class="card-title icon-heading">${iconBadge('database', 'icon-badge-sm')} Supabase — Otomatik SQL Bulut Veritabanı</h3>
           ${supaSession?.user ? '<span class="badge badge-success">Bağlı (Otomatik Aktif)</span>' : '<span class="badge">Bağlı Değil</span>'}
         </div>
         <p class="text-sm text-muted mb-3">
@@ -191,18 +189,18 @@ export const settingsModule = {
               <input class="input" name="supaKey" value="${escapeHtml(supaCfg.anonKey || '')}" placeholder="eyJhbGci..." />
             </div>
           </div>
-          <button type="submit" class="btn btn-secondary btn-sm">💾 Proje Bağlantısını Kaydet</button>
+          <button type="submit" class="btn btn-secondary btn-sm">${icon('floppy-disk')} Proje Bağlantısını Kaydet</button>
         </form>
 
         ${
           supaSession?.user
             ? `<div class="list-item flex-wrap">
                 <div>
-                  <strong>👤 ${escapeHtml(supaSession.user.email || 'Bağlı Kullanıcı')}</strong>
+                  <strong>${icon('user-circle')} ${escapeHtml(supaSession.user.email || 'Bağlı Kullanıcı')}</strong>
                   <div class="text-xs text-muted">Son SQL eşitleme: ${lastSupaSync ? formatDateTimeTR(lastSupaSync) : 'Az önce'}</div>
                 </div>
                 <div class="flex gap-2">
-                  <button type="button" id="supa-sync-btn" class="btn btn-primary btn-sm">🔄 Şimdi SQL ile Eşitle</button>
+                  <button type="button" id="supa-sync-btn" class="btn btn-primary btn-sm">${icon('arrows-clockwise')} Şimdi SQL ile Eşitle</button>
                   <button type="button" id="supa-logout-btn" class="btn btn-secondary btn-sm">Çıkış Yap</button>
                 </div>
               </div>`
@@ -215,7 +213,7 @@ export const settingsModule = {
 
       <div class="card mb-4">
         <div class="card-header">
-          <h3 class="card-title">☁️ Bulut Disk Senkronizasyonu (WebDAV / Nextcloud — E2EE)</h3>
+          <h3 class="card-title icon-heading">${iconBadge('cloud', 'icon-badge-sm')} Bulut Disk Senkronizasyonu (WebDAV / Nextcloud — E2EE)</h3>
           ${webdavCfg.enabled ? '<span class="badge badge-success">Yapılandırıldı</span>' : '<span class="badge">Pasif</span>'}
         </div>
         <p class="text-sm text-muted mb-3">
@@ -246,10 +244,10 @@ export const settingsModule = {
             <span>Değişikliklerde 15 sn sonra otomatik buluta şifreli yedekle (oturum açıkken)</span>
           </label>
           <div class="flex flex-wrap items-center gap-2">
-            <button type="submit" class="btn btn-secondary btn-sm">💾 Ayarları Kaydet</button>
-            <button type="button" id="webdav-test-btn" class="btn btn-secondary btn-sm">🔌 Bağlantıyı Test Et</button>
-            <button type="button" id="webdav-push-btn" class="btn btn-primary btn-sm">☁️ Buluta Şifreli Gönder</button>
-            <button type="button" id="webdav-pull-btn" class="btn btn-secondary btn-sm">⬇️ Buluttan Geri Yükle</button>
+            <button type="submit" class="btn btn-secondary btn-sm">${icon('floppy-disk')} Ayarları Kaydet</button>
+            <button type="button" id="webdav-test-btn" class="btn btn-secondary btn-sm">${icon('plugs-connected')} Bağlantıyı Test Et</button>
+            <button type="button" id="webdav-push-btn" class="btn btn-primary btn-sm">${icon('cloud-arrow-up')} Buluta Şifreli Gönder</button>
+            <button type="button" id="webdav-pull-btn" class="btn btn-secondary btn-sm">${icon('download-simple')} Buluttan Geri Yükle</button>
           </div>
         </form>
         ${
@@ -261,8 +259,8 @@ export const settingsModule = {
 
       <div class="card mb-4">
         <div class="card-header">
-          <h3 class="card-title">👨‍👩‍👧‍👦 Yönetici Paneli — Aile Hesapları</h3>
-          ${isFamilyAdmin ? '<button id="add-family-btn" class="btn btn-primary btn-sm">+ Hesap Oluştur</button>' : ''}
+          <h3 class="card-title icon-heading">${iconBadge('users-four', 'icon-badge-sm')} Yönetici Paneli — Aile Hesapları</h3>
+          ${isFamilyAdmin ? `<button id="add-family-btn" class="btn btn-primary btn-sm">${icon('plus')} Hesap Oluştur</button>` : ''}
         </div>
         <p class="text-sm text-muted mb-3">
           Yönetici e-posta ve ilk şifreyi belirler. Hesap Supabase Auth’a anında eklenir; parolalar uygulamada saklanmaz. Her cihazdaki aile listesi yereldir.
@@ -282,7 +280,7 @@ export const settingsModule = {
               (p) => `
             <div class="list-item flex-wrap">
               <div class="flex items-center gap-3">
-                <span style="font-size:1.4rem;">${escapeHtml(p.avatar || '🧑')}</span>
+                ${iconBadge('user-circle')}
                 <div>
                   <strong>${escapeHtml(p.name)}</strong>
                   ${activeProf?.id === p.id ? '<span class="badge badge-success">Aktif Oturum</span>' : ''}
@@ -292,7 +290,7 @@ export const settingsModule = {
               <div class="flex gap-2">
                 ${
                   isFamilyAdmin && activeProf?.id !== p.id
-                    ? `<button class="btn btn-ghost btn-sm" data-del-prof="${p.id}" title="Profili Sil">🗑️</button>`
+                    ? `<button class="btn btn-ghost btn-sm" data-del-prof="${p.id}" title="Profili Sil" aria-label="Profili sil">${icon('trash')}</button>`
                     : ''
                 }
               </div>
@@ -304,7 +302,7 @@ export const settingsModule = {
 
       <div class="card mb-4">
         <div class="card-header">
-          <h3 class="card-title">🔔 Bildirimler (Masaüstü & Mobil)</h3>
+          <h3 class="card-title icon-heading">${iconBadge('bell', 'icon-badge-sm')} Bildirimler (Masaüstü & Mobil)</h3>
           ${permBadge}
         </div>
         <p class="text-sm text-muted mb-3">
@@ -314,11 +312,11 @@ export const settingsModule = {
           ${
             notifPerm === 'granted'
               ? `<button id="toggle-notif-btn" class="btn btn-secondary btn-sm">
-                  ${notifEnabled ? '🔕 Bildirimleri Duraklat' : '🔔 Bildirimleri Etkinleştir'}
+                  ${icon(notifEnabled ? 'bell-slash' : 'bell')} ${notifEnabled ? 'Bildirimleri Duraklat' : 'Bildirimleri Etkinleştir'}
                  </button>
-                 <button id="test-notif-btn" class="btn btn-primary btn-sm">📨 Test Bildirimi Gönder</button>`
+                 <button id="test-notif-btn" class="btn btn-primary btn-sm">${icon('envelope-simple')} Test Bildirimi Gönder</button>`
               : `<button id="req-notif-btn" class="btn btn-primary btn-sm" ${notifPerm === 'unsupported' || notifPerm === 'denied' ? 'disabled' : ''}>
-                  🔔 Bildirim İzni İste
+                  ${icon('bell')} Bildirim İzni İste
                  </button>`
           }
         </div>
@@ -326,8 +324,8 @@ export const settingsModule = {
 
       <div class="card">
         <div class="card-header">
-          <h3 class="card-title">🕒 Otomatik Yerel Anlık Görüntüler (Son 10)</h3>
-          <button id="take-snap-btn" class="btn btn-primary btn-sm">+ Şimdi Anlık Görüntü Al</button>
+          <h3 class="card-title icon-heading">${iconBadge('clock', 'icon-badge-sm')} Otomatik Yerel Anlık Görüntüler (Son 10)</h3>
+          <button id="take-snap-btn" class="btn btn-primary btn-sm">${icon('plus')} Şimdi Anlık Görüntü Al</button>
         </div>
         ${
           snapshots.length === 0
@@ -354,11 +352,10 @@ export const settingsModule = {
       </div>
     `;
 
-    this.container.querySelector('#save-theme-btn').addEventListener('click', async () => {
-      const selectedTheme = this.container.querySelector('#set-theme').value;
-      await db.setSetting('theme', selectedTheme);
-      this.ctx.applyTheme(selectedTheme);
-      showToast('Tema tercihi kaydedildi.', 'success');
+    this.container.querySelector('#set-theme').addEventListener('change', async (e) => {
+      await db.setSetting('theme', e.target.value);
+      this.ctx.applyTheme(e.target.value);
+      showToast('Tema güncellendi.', 'success');
     });
 
     this.container.querySelector('#set-currency').addEventListener('change', async (e) => {
@@ -569,7 +566,7 @@ export const settingsModule = {
               await createProfile({
                 name,
                 role: 'Aile Ferdi',
-                avatar: '🧑',
+                avatar: 'user-circle',
                 email,
                 authUserId: createdUser.id
               });

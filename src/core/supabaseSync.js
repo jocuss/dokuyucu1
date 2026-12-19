@@ -135,15 +135,23 @@ async function callFamilyAdminFunction(payload) {
   const auth = await getValidToken();
   if (!auth) throw new Error('Yönetici işlemi için Supabase hesabıyla giriş yapın.');
 
-  const res = await fetch(`${auth.cfg.url}/functions/v1/admin-family-user`, {
-    method: 'POST',
-    headers: {
-      apikey: auth.cfg.anonKey,
-      Authorization: `Bearer ${auth.session.access_token}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify(payload)
-  });
+  let res;
+  try {
+    res = await fetch(`${auth.cfg.url}/functions/v1/admin-family-user`, {
+      method: 'POST',
+      headers: {
+        apikey: auth.cfg.anonKey,
+        Authorization: `Bearer ${auth.session.access_token}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(payload)
+    });
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : String(error);
+    throw new Error(
+      `Supabase yönetici fonksiyonuna ulaşılamadı. Fonksiyon bu projeye deploy edilmemiş veya CORS uygulama adresini engelliyor olabilir. (${detail})`
+    );
+  }
   const result = await res.json().catch(() => ({}));
   if (!res.ok) {
     throw new Error(result.error || `Yönetici işlemi başarısız oldu (${res.status}).`);

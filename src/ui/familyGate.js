@@ -11,6 +11,7 @@ import {
 } from '../core/supabaseSync.js';
 import { escapeHtml } from '../core/utils.js';
 import { showToast } from './toast.js';
+import { icon, iconBadge } from './icons.js';
 
 function bindPasswordEnhancements(rootEl) {
   rootEl.querySelectorAll('[data-pw-toggle]').forEach((btn) => {
@@ -19,7 +20,7 @@ function bindPasswordEnhancements(rootEl) {
       if (!input) return;
       const hidden = input.type === 'password';
       input.type = hidden ? 'text' : 'password';
-      btn.textContent = hidden ? '🙈' : '👁️';
+      btn.innerHTML = icon(hidden ? 'eye-slash' : 'eye', { size: 18 });
       btn.setAttribute('aria-label', hidden ? 'Şifreyi gizle' : 'Şifreyi göster');
       input.focus();
     });
@@ -82,8 +83,11 @@ export async function showFamilyGate() {
                     .map(
                       (profile) => `
                         <button type="button" class="auth-profile-card ${profile.id === selected?.id ? 'selected' : ''}" data-select-profile="${escapeHtml(profile.id)}">
-                          <span style="font-weight:650;color:var(--text);">${escapeHtml(profile.name)}</span>
-                          <span class="text-xs text-muted">${escapeHtml(profile.role || 'Aile Ferdi')}</span>
+                          ${iconBadge('user-circle', 'icon-badge-sm')}
+                          <span class="auth-profile-identity">
+                            <span style="font-weight:650;color:var(--text);">${escapeHtml(profile.name)}</span>
+                            <span class="text-xs text-muted">${escapeHtml(profile.role || 'Aile Ferdi')}</span>
+                          </span>
                         </button>
                       `
                     )
@@ -101,7 +105,7 @@ export async function showFamilyGate() {
               <label class="form-label">Şifre</label>
               <div class="pw-field-wrap">
                 <input class="input" type="password" name="password" required autofocus autocomplete="current-password" />
-                <button type="button" class="pw-toggle-btn" data-pw-toggle aria-label="Şifreyi göster">👁️</button>
+                <button type="button" class="pw-toggle-btn" data-pw-toggle aria-label="Şifreyi göster">${icon('eye', { size: 18 })}</button>
               </div>
             </div>
             <button type="submit" class="btn btn-primary w-full">Giriş Yap</button>

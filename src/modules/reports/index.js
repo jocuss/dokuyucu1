@@ -25,7 +25,7 @@ function getPeriodRange(period) {
 export const reportsModule = {
   id: 'reports',
   title: 'Raporlar & Grafikler',
-  icon: '📊',
+  icon: 'chart-bar',
   order: 7,
 
   state: {

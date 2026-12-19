@@ -12,6 +12,9 @@
   --text: #f1f5f9;
   --text-muted: #a3afc2;
   --border: rgba(255, 255, 255, 0.15);
+  --icon-ink: #e2e8f0;
+  --icon-soft: rgba(139, 92, 246, 0.14);
+  --icon-border: rgba(196, 181, 253, 0.2);
 
   --primary: #a78bfa;
   --primary-hover: #c4b5fd;
@@ -53,6 +56,9 @@
   --text: #1e293b;
   --text-muted: #64748b;
   --border: #e3e8ef;
+  --icon-ink: #1e293b;
+  --icon-soft: rgba(85, 81, 232, 0.08);
+  --icon-border: rgba(85, 81, 232, 0.1);
 
   --primary: #5551e8;
   --primary-hover: #4642d4;

@@ -16,13 +16,14 @@ import {
 import { escapeHtml, debounce } from '../../core/utils.js';
 import { openModal, confirmDialog } from '../../ui/modal.js';
 import { showToast } from '../../ui/toast.js';
+import { icon } from '../../ui/icons.js';
 
 const VAULT_CATEGORIES = ['Genel', 'E-Posta', 'Banka / Finans', 'Sosyal Medya', 'İş', 'Diğer'];
 
 export const vaultModule = {
   id: 'vault',
   title: 'Şifre Kasası',
-  icon: '🔐',
+  icon: 'lock-key',
   order: 4,
 
   state: {
@@ -97,7 +98,7 @@ export const vaultModule = {
   renderSetup() {
     this.container.innerHTML = `
       <div class="card" style="max-width:480px;margin:24px auto;">
-        <h2 style="margin:0 0 8px 0;">🔐 Parola Kasası Kurulumu</h2>
+        <h2 class="icon-heading" style="margin:0 0 8px 0;">${icon('lock-key')} Parola Kasası Kurulumu</h2>
         <p class="text-sm text-muted mb-4">
           Tüm şifreleriniz cihazınızda <strong>AES-GCM 256-bit</strong> ile şifrelenir.
           Ana parolanız hiçbir yerde saklanmaz; unutulursa veriler kurtarılamaz.
@@ -145,7 +146,7 @@ export const vaultModule = {
   renderUnlock(meta) {
     this.container.innerHTML = `
       <div class="card" style="max-width:420px;margin:32px auto;">
-        <h2 style="margin:0 0 8px 0;">🔒 Kasa Kilitli</h2>
+        <h2 class="icon-heading" style="margin:0 0 8px 0;">${icon('lock-key')} Kasa Kilitli</h2>
         <p class="text-sm text-muted mb-4">Kayıtlı parolalarınıza erişmek için ana parolanızı girin.</p>
         <form id="vault-unlock-form">
           <div class="form-group">
@@ -200,11 +201,11 @@ export const vaultModule = {
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div class="flex flex-wrap items-center gap-2" style="flex:1;min-width:220px;">
           <input id="vault-search" class="input" style="max-width:300px;" type="search" placeholder="Kasa içinde ara..." value="${escapeHtml(this.state.search)}" />
-          <span class="badge badge-success">🔓 Açık (Oto-kilit: ${this.state.autoLockMinutes} dk)</span>
+          <span class="badge badge-success">${icon('lock-key-open')} Açık (Oto-kilit: ${this.state.autoLockMinutes} dk)</span>
         </div>
         <div class="flex gap-2">
-          <button id="vault-lock-btn" class="btn btn-secondary btn-sm">🔒 Kilitle</button>
-          <button id="vault-add-btn" class="btn btn-primary btn-sm">+ Yeni Parola</button>
+          <button id="vault-lock-btn" class="btn btn-secondary btn-sm">${icon('lock-key')} Kilitle</button>
+          <button id="vault-add-btn" class="btn btn-primary btn-sm">${icon('plus')} Yeni Parola</button>
         </div>
       </div>
 
@@ -227,9 +228,9 @@ export const vaultModule = {
                   <div class="flex flex-wrap items-center gap-2">
                     <button class="btn btn-secondary btn-sm" data-copy-user="${item.id}">Kullanıcı Kopyala</button>
                     <button class="btn btn-primary btn-sm" data-copy-pw="${item.id}">Şifre Kopyala</button>
-                    <button class="btn btn-ghost btn-sm" data-toggle-pw="${item.id}" title="Göster">👁️</button>
-                    <button class="btn btn-ghost btn-sm" data-edit-vault="${item.id}" title="Düzenle">✏️</button>
-                    <button class="btn btn-ghost btn-sm" data-del-vault="${item.id}" title="Sil">🗑️</button>
+                    <button class="btn btn-ghost btn-sm" data-toggle-pw="${item.id}" title="Göster" aria-label="Parolayı göster">${icon('eye')}</button>
+                    <button class="btn btn-ghost btn-sm" data-edit-vault="${item.id}" title="Düzenle" aria-label="Düzenle">${icon('pencil-simple')}</button>
+                    <button class="btn btn-ghost btn-sm" data-del-vault="${item.id}" title="Sil" aria-label="Sil">${icon('trash')}</button>
                   </div>
                   <div class="w-full text-xs mt-1" id="pw-reveal-${item.id}" style="display:none;font-family:monospace;"></div>
                 </div>`
@@ -337,7 +338,7 @@ export const vaultModule = {
             <label class="form-label">Parola *</label>
             <div class="flex gap-2">
               <input class="input" id="v-pw-input" name="password" required value="${escapeHtml(item?.password || '')}" />
-              <button type="button" id="gen-pw-btn" class="btn btn-secondary btn-sm">🎲 Üret</button>
+              <button type="button" id="gen-pw-btn" class="btn btn-secondary btn-sm">${icon('dice-five')} Üret</button>
             </div>
             <div id="v-pw-strength" class="text-xs text-muted mt-1"></div>
           </div>

@@ -1,9 +1,15 @@
-const CACHE_NAME = 'dokuyucu-v1.6.5';
+const CACHE_NAME = 'dokuyucu-v1.7.2';
 const CORE_ASSETS = [
   './',
   './index.html',
   './manifest.json',
+  './site.webmanifest',
   './assets/icon.svg',
+  './assets/favicon-32x32.png',
+  './assets/apple-touch-icon.png',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+  './assets/phosphor-icons.svg',
   './styles/tokens.css',
   './styles/layout.css',
   './styles/components.css',
@@ -21,6 +27,7 @@ const CORE_ASSETS = [
   './src/core/moduleRegistry.js',
   './src/core/syncEngine.js',
   './src/ui/toast.js',
+  './src/ui/icons.js',
   './src/ui/modal.js',
   './src/ui/charts.js',
   './src/ui/familyGate.js',

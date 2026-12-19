@@ -7,6 +7,7 @@ import { db } from '../../core/db.js';
 import { escapeHtml, todayStr, formatDateTR, addDays } from '../../core/utils.js';
 import { openModal, confirmDialog } from '../../ui/modal.js';
 import { showToast } from '../../ui/toast.js';
+import { icon } from '../../ui/icons.js';
 
 const PRIORITY_LABELS = {
   low: { text: 'Düşük', cls: 'badge' },
@@ -32,7 +33,7 @@ function calcStreak(completions = []) {
 export const dailyModule = {
   id: 'daily',
   title: 'Günlük Yaşam',
-  icon: '📅',
+  icon: 'calendar-dots',
   order: 2,
 
   state: {
@@ -59,9 +60,9 @@ export const dailyModule = {
 
     this.container.innerHTML = `
       <div class="tabs">
-        <button class="tab-btn ${this.state.tab === 'tasks' ? 'active' : ''}" data-tab="tasks">✅ Yapılacaklar & Hatırlatıcılar</button>
-        <button class="tab-btn ${this.state.tab === 'habits' ? 'active' : ''}" data-tab="habits">🔥 Rutinler & Alışkanlıklar</button>
-        <button class="tab-btn ${this.state.tab === 'calendar' ? 'active' : ''}" data-tab="calendar">🗓️ Takvim</button>
+        <button class="tab-btn ${this.state.tab === 'tasks' ? 'active' : ''}" data-tab="tasks">${icon('check-circle')} Yapılacaklar & Hatırlatıcılar</button>
+        <button class="tab-btn ${this.state.tab === 'habits' ? 'active' : ''}" data-tab="habits">${icon('flame')} Rutinler & Alışkanlıklar</button>
+        <button class="tab-btn ${this.state.tab === 'calendar' ? 'active' : ''}" data-tab="calendar">${icon('calendar-dots')} Takvim</button>
       </div>
       <div id="daily-body"></div>
     `;
@@ -105,7 +106,7 @@ export const dailyModule = {
           <button class="btn btn-sm ${this.state.filter === 'pending' ? 'btn-primary' : 'btn-secondary'}" data-filter="pending">Bekleyen</button>
           <button class="btn btn-sm ${this.state.filter === 'done' ? 'btn-primary' : 'btn-secondary'}" data-filter="done">Tamamlanan</button>
         </div>
-        <button class="btn btn-primary btn-sm" id="add-task-btn">+ Yeni Görev</button>
+        <button class="btn btn-primary btn-sm" id="add-task-btn">${icon('plus')} Yeni Görev</button>
       </div>
 
       <div class="list">
@@ -124,15 +125,15 @@ export const dailyModule = {
                         <div class="item-title font-bold">${escapeHtml(t.title)}</div>
                         <div class="flex flex-wrap gap-2 mt-1 text-xs text-muted">
                           <span class="${pr.cls}">${pr.text}</span>
-                          ${t.dueDate ? `<span>📅 ${formatDateTR(t.dueDate)}</span>` : ''}
-                          ${t.reminderTime ? `<span>⏰ ${escapeHtml(t.reminderTime)}</span>` : ''}
-                          ${projTitle ? `<span class="badge">📁 ${escapeHtml(projTitle)}</span>` : ''}
+                          ${t.dueDate ? `<span>${icon('calendar-blank')} ${formatDateTR(t.dueDate)}</span>` : ''}
+                          ${t.reminderTime ? `<span>${icon('clock')} ${escapeHtml(t.reminderTime)}</span>` : ''}
+                          ${projTitle ? `<span class="badge">${icon('folder-simple')} ${escapeHtml(projTitle)}</span>` : ''}
                         </div>
                       </div>
                     </div>
                     <div class="flex gap-1">
-                      <button class="btn btn-ghost btn-sm" data-edit-task="${t.id}" title="Düzenle">✏️</button>
-                      <button class="btn btn-ghost btn-sm" data-del-task="${t.id}" title="Sil">🗑️</button>
+                      <button class="btn btn-ghost btn-sm" data-edit-task="${t.id}" title="Düzenle" aria-label="Düzenle">${icon('pencil-simple')}</button>
+                      <button class="btn btn-ghost btn-sm" data-del-task="${t.id}" title="Sil" aria-label="Sil">${icon('trash')}</button>
                     </div>
                   </div>
                 `;
@@ -271,7 +272,7 @@ export const dailyModule = {
     body.innerHTML = `
       <div class="flex items-center justify-between mb-4">
         <p class="text-sm text-muted" style="margin:0;">Günlük rutinlerinizi işaretleyerek zinciri kırmadan ilerleyin.</p>
-        <button class="btn btn-primary btn-sm" id="add-habit-btn">+ Yeni Alışkanlık</button>
+        <button class="btn btn-primary btn-sm" id="add-habit-btn">${icon('plus')} Yeni Alışkanlık</button>
       </div>
       <div class="list">
         ${
@@ -287,7 +288,7 @@ export const dailyModule = {
                     <div style="flex:1;min-width:0;">
                       <div class="flex items-center gap-2">
                         <strong>${escapeHtml(h.title)}</strong>
-                        <span class="badge badge-success">🔥 ${streak} gün seri</span>
+                        <span class="badge badge-success">${icon('flame')} ${streak} gün seri</span>
                       </div>
                       <div class="flex gap-1 mt-2">
                         ${last7
@@ -301,9 +302,9 @@ export const dailyModule = {
                     </div>
                     <div class="flex items-center gap-2">
                       <button class="btn btn-sm ${doneToday ? 'btn-primary' : 'btn-secondary'}" data-toggle-habit="${h.id}">
-                        ${doneToday ? '✓ Bugün Tamam' : 'Bugünü İşaretle'}
+                        ${doneToday ? `${icon('check-circle')} Bugün Tamam` : 'Bugünü İşaretle'}
                       </button>
-                      <button class="btn btn-ghost btn-sm" data-del-habit="${h.id}" title="Sil">🗑️</button>
+                      <button class="btn btn-ghost btn-sm" data-del-habit="${h.id}" title="Sil" aria-label="Sil">${icon('trash')}</button>
                     </div>
                   </div>
                 `;
@@ -423,11 +424,11 @@ export const dailyModule = {
       <div class="card mb-4">
         <div class="card-header">
           <div class="flex items-center gap-2">
-            <button class="btn btn-secondary btn-sm" id="cal-prev">◀</button>
+            <button class="btn btn-secondary btn-sm" id="cal-prev" aria-label="Önceki ay">${icon('caret-left')}</button>
             <strong style="text-transform:capitalize;">${escapeHtml(monthTitle)}</strong>
-            <button class="btn btn-secondary btn-sm" id="cal-next">▶</button>
+            <button class="btn btn-secondary btn-sm" id="cal-next" aria-label="Sonraki ay">${icon('caret-right')}</button>
           </div>
-          <button class="btn btn-primary btn-sm" id="cal-add-task">+ Seçili Güne Görev Ekle</button>
+          <button class="btn btn-primary btn-sm" id="cal-add-task">${icon('plus')} Seçili Güne Görev Ekle</button>
         </div>
         <div class="calendar-grid">
           <div class="calendar-head">Pzt</div>

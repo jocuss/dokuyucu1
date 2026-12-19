@@ -12,7 +12,7 @@ const FAMILY_DB_VERSION = 1;
 const STORE = 'profiles';
 const SESSION_KEY = 'dokuyucu_active_profile_id';
 
-export const AVATAR_OPTIONS = ['👨', '👩', '👦', '👧', '🧑', '👴', '👵', '🦁', '🌟'];
+export const AVATAR_OPTIONS = ['user-circle', 'users-four'];
 
 let familyDb = null;
 let currentProfile = null;
@@ -60,7 +60,7 @@ export async function getProfile(id) {
 export async function createProfile({
   name,
   role = 'Aile Ferdi',
-  avatar = '🧑',
+  avatar = 'user-circle',
   email = '',
   authUserId = '',
   password,
@@ -140,7 +140,7 @@ export async function activateSupabaseProfile({ email, name, profileId = '', aut
     profile = await createProfile({
       name: String(name || normalizedEmail.split('@')[0]).trim(),
       role: 'Kullanıcı',
-      avatar: '🧑',
+      avatar: 'user-circle',
       email: normalizedEmail,
       authUserId,
       useDefaultDb: false
