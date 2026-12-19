@@ -1,4 +1,4 @@
-const CACHE_NAME = 'dokuyucu-v1.7.2';
+const CACHE_NAME = 'dokuyucu-v1.7.3';
 const CORE_ASSETS = [
   './',
   './index.html',

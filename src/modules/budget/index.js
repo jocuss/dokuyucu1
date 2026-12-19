@@ -77,7 +77,7 @@ export const budgetModule = {
         </div>
       </div>
 
-      <div class="tabs">
+      <div class="tabs budget-tabs">
         <button class="tab-btn ${this.state.tab === 'transactions' ? 'active' : ''}" data-tab="transactions">${icon('file-text')} İşlemler (${monthTx.length})</button>
         <button class="tab-btn ${this.state.tab === 'limits' ? 'active' : ''}" data-tab="limits">${icon('target')} Aylık Bütçe Hedefleri</button>
         <button class="tab-btn ${this.state.tab === 'savings' ? 'active' : ''}" data-tab="savings">${icon('wallet')} Tasarruf Kumbarası</button>
@@ -133,7 +133,7 @@ export const budgetModule = {
             monthTx.length === 0
               ? '<div class="empty-state">Bu dönem için henüz gelir veya gider kaydı yok.</div>'
               : `<div class="table-wrap">
-                  <table class="table">
+                  <table class="table budget-table">
                     <thead>
                       <tr><th>Tarih</th><th>Kategori</th><th>Açıklama</th><th>Tutar</th><th></th></tr>
                     </thead>
@@ -149,8 +149,10 @@ export const budgetModule = {
                             ${t.type === 'income' ? '+' : '-'}${formatCurrency(t.amount, currency)}
                           </td>
                           <td>
-                            <button class="btn btn-ghost btn-sm" data-edit-tx="${t.id}" aria-label="Düzenle">${icon('pencil-simple')}</button>
-                            <button class="btn btn-ghost btn-sm" data-del-tx="${t.id}" aria-label="Sil">${icon('trash')}</button>
+                            <div class="budget-row-actions">
+                              <button class="btn btn-ghost btn-sm" data-edit-tx="${t.id}" aria-label="Düzenle">${icon('pencil-simple')}</button>
+                              <button class="btn btn-ghost btn-sm" data-del-tx="${t.id}" aria-label="Sil">${icon('trash')}</button>
+                            </div>
                           </td>
                         </tr>`
                         )
